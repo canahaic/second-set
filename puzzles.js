@@ -1,4 +1,4 @@
-// Nine longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
+// Ten longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
 // mount(el, puzzle, ui) draws it. ui.done() ends it, ui.say(text) shows a message, ui.miss() counts a mistake.
 (function (root) {
   const K = root.Gen.kit, Lex = root.Lex, cap = K.cap;
@@ -261,5 +261,56 @@
     }
   };
 
-  root.Puzzles = { list: { crossword, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc };
+  /* ---------- Ricochet ---------- */
+  const FULL = new Set(); { let p = ''; for (const m of root.Words.all.matchAll(/([A-N])([a-z]+)/g)) FULL.add(p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]); }
+  const mask = w => [...w].reduce((m, c) => m | 1 << c.charCodeAt(0) - 97, 0), SEED = root.Words.seed.split(' ').map(w => ({ w, m: mask(w) })), STARTS = {}; for (const x of SEED) (STARTS[x.w[0]] = STARTS[x.w[0]] || []).push(x);
+  const RARE = mask('jqxz'), VOWELS = mask('aeiou'), checked = {};
+  // For words missing from the built-in list: ask an online dictionary, names excluded
+  async function lookUp(w) {
+    if (w in checked) return checked[w]; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+    try { const r = await fetch(`https://api.datamuse.com/words?sp=${w}&md=dp&max=1`, { signal: ctl.signal, credentials: 'omit' }), x = (await r.json())[0]; return checked[w] = !!(x && x.word === w && x.defs && !(x.tags || []).includes('prop') && !/[A-Z]/.test(x.defHeadword || '') && !/abbreviation|initialism|misspelling|surname/i.test(x.defs[0])); } catch (e) { return false; } finally { clearTimeout(t); }
+  }
+  const ricochet = {
+    name: 'Ricochet', topic: 'Like Letter Boxed', how: 'Use every letter. Each word starts with the last letter of the one before, and two letters in a row must come from different sides.', color: '#a6ec8a', art: '◇',
+    make(r, lv) {
+      const { pick, shuf } = tools(r);
+      for (;;) {
+        const a = pick(SEED), end = a.w[a.w.length - 1], fits = (STARTS[end] || []).filter(b => bits(a.m | b.m) === 12 && b.w !== a.w); if (!fits.length) continue;
+        const b = pick(fits), all = a.m | b.m; if (bits(all & RARE) > 1 || bits(all & VOWELS) < 3) continue;
+        // Share the letters out so that neither word repeats a side
+        const ls = shuf([...'abcdefghijklmnopqrstuvwxyz'].filter((_, i) => all >> i & 1)), foe = {}; for (const w of [a.w, b.w]) for (let i = 1; i < w.length; i++) { (foe[w[i]] = foe[w[i]] || new Set()).add(w[i - 1]); (foe[w[i - 1]] = foe[w[i - 1]] || new Set()).add(w[i]); }
+        ls.sort((x, y) => foe[y].size - foe[x].size); const side = [[], [], [], []]; let steps = 0;
+        const put = i => { if (i === 12) return true; if (++steps > 3000) return false; for (const s of shuf([0, 1, 2, 3])) if (side[s].length < 3 && !side[s].some(x => foe[ls[i]].has(x))) { side[s].push(ls[i]); if (put(i + 1)) return true; side[s].pop(); } return false; };
+        if (put(0)) return { side: side.map(s => shuf(s)), best: [a.w, b.w], par: lv < 3 ? 6 : lv < 5 ? 5 : 4 };
+      }
+    },
+    mount(el, z, ui) {
+      const L = z.side.flat(), at = c => L.indexOf(c), T = [90, 150, 210], XY = L.map((_, i) => { const t = T[i % 3], s = i / 3 | 0; return s === 0 ? [t, 50] : s === 1 ? [250, t] : s === 2 ? [t, 250] : [50, t]; }), OUT = XY.map(([x, y]) => [x === 50 ? 21 : x === 250 ? 279 : x, y === 50 ? 21 : y === 250 ? 279 : y]);
+      const words = []; let cur = [], busy = false, over = false, hints = 0;
+      h(el, `<p class="trace" aria-live="polite"></p><p class="left"></p><div class="rc"><svg viewBox="0 0 300 300" aria-hidden="true"></svg>${L.map((c, i) => `<button data-i="${i}" style="left:${OUT[i][0] / 3}%;top:${OUT[i][1] / 3}%">${c.toUpperCase()}</button>`).join('')}</div><div class="btns"><button class="go ln" data-a="del">Delete</button><button class="go ln" data-a="new">Start over</button><button class="go" data-a="go">Enter</button></div>`);
+      const seg = p => p.slice(1).map((b, i) => `M${XY[p[i]]}L${XY[b]}`).join(''), idx = w => [...w].map(at), text = () => cur.map(i => L[i]).join('');
+      const draw = () => {
+        const used = new Set(words.flatMap(idx)), live = new Set(cur), last = cur[cur.length - 1];
+        el.querySelector('svg').innerHTML = `<rect x="50" y="50" width="200" height="200" rx="6" fill="#fff" stroke="#0a0a0a" stroke-width="4"/>` + words.map(w => `<path d="${seg(idx(w))}" fill="none" stroke="#7fc963" stroke-width="4" stroke-linecap="round"/>`).join('') + (cur.length > 1 ? `<path d="${seg(cur)}" fill="none" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>` : '') + XY.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" fill="${i === last && !over ? '#ff7fab' : used.has(i) || live.has(i) ? '#0a0a0a' : '#fff'}" stroke="#0a0a0a" stroke-width="3"/>`).join('');
+        el.querySelectorAll('[data-i]').forEach((b, i) => { b.className = (i === last && !over ? 'cur' : used.has(i) || live.has(i) ? 'used' : ''); b.setAttribute('aria-label', L[i].toUpperCase() + (used.has(i) ? ', used' : '') + `, side ${(i / 3 | 0) + 1}`); });
+        el.querySelector('.trace').textContent = over ? `${words.length} ${words.length === 1 ? 'word' : 'words'}` : text().toUpperCase() || '\u00a0';
+        el.querySelector('.left').textContent = over ? words.map(cap).join(' – ') : words.length ? `${words.map(cap).join(' – ')} · ${12 - used.size} to go` : `Try to finish in ${z.par} words or fewer`;
+      };
+      const add = i => { if (over || busy) return; const p = cur[cur.length - 1]; if (p === undefined || (p / 3 | 0) !== (i / 3 | 0)) { cur.push(i); draw(); } else ui.say(p === i ? 'A letter cannot follow itself.' : `${L[p].toUpperCase()} and ${L[i].toUpperCase()} are on the same side.`); };
+      const del = () => { if (over || busy) return; if (words.length && cur.length === 1) cur = idx(words.pop()); else cur.pop(); draw(); };
+      const accept = w => { words.push(w); cur = [at(w[w.length - 1])]; if (new Set(words.join('')).size === 12) { over = true; cur = []; el.querySelector('.btns').remove(); draw(); const n = words.length; if (n > 2) el.insertAdjacentHTML('beforeend', `<p>It can be done in two: <b>${z.best.map(cap).join(' – ')}</b></p>`); ui.done(`in ${n} ${n === 1 ? 'word' : 'words'}` + (n <= z.par ? n <= 2 ? ', which is as good as it gets' : `, inside the goal of ${z.par}` : `. The goal was ${z.par}`)); } else { ui.say(`${cap(w)} counts.`); draw(); } };
+      const enter = async () => {
+        if (over || busy) return; const w = text(); if (w.length < 3) return ui.say('Words need at least three letters.'); if (words.includes(w)) return ui.say('You already used that word.');
+        if (FULL.has(w)) return accept(w); busy = true; ui.say(`Checking ${cap(w)}…`); const ok = await lookUp(w); busy = false; if (over || !el.isConnected) return; if (ok) accept(w); else ui.say(`${cap(w)} is not in the word list.`);
+      };
+      ui.keys(document.createElement('div'), c => { if (c === '⌫') return del(); const i = at(c); if (i >= 0) add(i); else ui.say(`There is no ${c.toUpperCase()} in this square.`); });
+      el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), a = e.target.closest('[data-a]'); if (b) add(+b.dataset.i); else if (a && a.dataset.a === 'go') enter(); else if (a && a.dataset.a === 'del') del(); else if (a && !over && !busy) { words.length = 0; cur = []; draw(); ui.say('Fresh start.'); } });
+      draw(); return { enter, hint() {
+        if (over || busy) return; hints++; const [a, b] = z.best; if (hints === 1) return ui.say(`Two words can do it. The first has ${a.length} letters and starts with ${a[0].toUpperCase()}.`);
+        if (hints === 2) return ui.say(`The second has ${b.length} letters. The first begins ${a.slice(0, 3).toUpperCase()}.`); if (words[0] !== a) { words.length = 0; accept(a); return ui.say(`The first word is ${cap(a)}. Your turn to finish.`); } words.length = 1; accept(b);
+      }, solve() { words.length = 0; z.best.forEach(accept); } };
+    }
+  };
+
+  root.Puzzles = { list: { ricochet, crossword, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc, FULL };
 })(typeof window === 'undefined' ? globalThis : window);

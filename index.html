@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Second Set</title>
-<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus nine daily puzzles with an archive: crossword, word path, color link, number cross, word groups, letter swap, logic deduction, famous quote cryptogram and color gradient grid. Every question is generated on the spot and difficulty adapts to the player. Black background with large rounded color panels and circles. Also called brain games, a mental workout or a daily puzzle trainer.">
+<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus ten daily puzzles with an archive: letters around a square chained into words, crossword, word path, color link, number cross, word groups, letter swap, logic deduction, famous quote cryptogram and color gradient grid. Every question is generated on the spot and difficulty adapts to the player. Black background with large rounded color panels and circles. Also called brain games, a mental workout or a daily puzzle trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
 <style>
@@ -85,6 +85,7 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.fg button{background:#fff;border-radius:14px;min-height:70px;padding:4px 2px;font-weight:700;font-size:clamp(11px,3.1vw,17px);text-transform:capitalize}.fg .on{background:#0a0a0a;color:#fff}.row4{grid-column:1/-1;border-radius:14px;padding:12px;text-transform:capitalize}.row4 b{display:block;text-transform:none}#pb .go:disabled{opacity:.4}
 .wf{display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);gap:6px;max-width:380px;margin:8px auto}.wf button{aspect-ratio:1;border-radius:12px;background:#fff;font-weight:800;font-size:26px;padding:0}.wf .ok{background:#0b8f4d;color:#fff}.wf .near{background:#ffe14d}.wf .cur{box-shadow:0 0 0 4px #0a0a0a}
 .cg{display:flex;flex-wrap:wrap;gap:12px 14px;justify-content:center;margin:12px 0}.cg span{display:inline-flex}.cg i{font-style:normal;font-weight:700;font-size:20px;padding-top:6px}.cg button{width:23px;min-height:54px;padding:0;display:flex;flex-direction:column;align-items:center;border-radius:6px}.cg b{display:block;width:21px;height:32px;line-height:32px;font-size:19px;border-radius:5px 5px 0 0;background:#fff;border-bottom:3px solid #0a0a0a}.cg small{font-size:14px;line-height:20px}.cg .same b{background:#ffb8f0}.cg .cur b{background:#0a0a0a;color:#fff}.cg .given b{text-decoration:underline}.cg button{scroll-margin:20px 0 200px}.cg~.kb{position:sticky;bottom:0;background:var(--c);padding:8px 0 10px;margin-bottom:0}.by{font-weight:700}.kb .used{opacity:.4}
+.rc{position:relative;width:min(100%,400px);aspect-ratio:1;margin:4px auto 12px}.rc svg{position:absolute;inset:0;width:100%;height:100%}.rc button{position:absolute;translate:-50% -50%;width:48px;height:48px;padding:0;border-radius:50%;font-weight:800;font-size:26px}.rc+.btns{gap:8px}.rc+.btns .go{padding:12px 18px}.rc .used{opacity:.55}.rc .cur{background:#0a0a0a;color:#fff}
 .cd{display:grid;gap:0;width:min(100%,calc(var(--w)*70px));margin:12px auto;border-radius:18px;overflow:hidden}.cd button{aspect-ratio:1;min-height:0;padding:0;border-radius:0;position:relative}.cd .pin::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:50%;background:#0a0a0a}.cd .cur{z-index:1;box-shadow:inset 0 0 0 4px #0a0a0a,inset 0 0 0 7px #fff}
 .al{display:grid;grid-template-columns:18px repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}.al i{font-style:normal;font-weight:700;align-self:center}.al button{background:#fff;border-radius:12px;padding:8px 5px;min-height:92px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}.al small{font-size:13px}.al em{font-style:normal;font-weight:800;font-size:13px}.al q{quotes:none;font-size:13px;line-height:1.2}.al .bad{background:#c4213a;color:#fff}.al .fine{background:#0b7a45;color:#fff}.al .used q{opacity:.45}.al .cur{box-shadow:0 0 0 4px #0a0a0a}.act{align-items:center;min-height:64px;margin-top:8px}.act p{width:100%}.act.off button{display:none}
 @media(max-width:640px){.sheet{padding:18px}.sheet table{font-size:14px}.sheet td,.sheet th{padding:6px 2px}.al q{font-size:11.5px}.al{gap:4px}}
@@ -107,14 +108,15 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
   <div class="date"><button id="pp" aria-label="Previous day">‹</button><input type="date" id="pd" aria-label="Puzzle date"><button id="px" aria-label="Next day">›</button><button id="pr">New random</button><button id="ph">Hint</button></div>
   <p id="msg" role="status"></p><div id="pb"></div>
 </div>
-<script src="words.js?v=2026-12-23c"></script>
-<script src="dict.js?v=2026-12-23c"></script>
-<script src="library.js?v=2026-12-23c"></script>
-<script src="live.js?v=2026-12-23c"></script>
-<script src="banks.js?v=2026-12-23c"></script>
-<script src="gen.js?v=2026-12-23c"></script>
-<script src="games.js?v=2026-12-23c"></script>
-<script src="puzzles.js?v=2026-12-23c"></script>
+<script src="words.js?v=2026-12-23d"></script>
+<script src="dict.js?v=2026-12-23d"></script>
+<script src="library.js?v=2026-12-23d"></script>
+<script src="live.js?v=2026-12-23d"></script>
+<script src="banks.js?v=2026-12-23d"></script>
+<script src="gen.js?v=2026-12-23d"></script>
+<script src="games.js?v=2026-12-23d"></script>
+<script src="lexicon.js?v=2026-12-23d"></script>
+<script src="puzzles.js?v=2026-12-23d"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -238,14 +240,14 @@ function openPz(id,date){const L=Puzzles.list[id],rnd=!date,seed=rnd?String(Math
 function closePz(){P=null;$('pz').hidden=true;$('home').hidden=false;home()}
 setInterval(()=>{if(P&&!P.over&&!document.hidden){P.secs++;$('pt').textContent=mmss(P.secs)}},1000);
 $('pq').onclick=closePz;$('pr').onclick=()=>openPz(P.id);$('ph').onclick=()=>{if(!P.over)P.api.hint()};$('pp').onclick=()=>openPz(P.id,shift(P.date,-1));$('px').onclick=()=>openPz(P.id,shift(P.date,1));$('pd').onchange=e=>{const v=e.target.value;if(v&&v<=today())openPz(P.id,v)};
-addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.target.id==='pd')return;if(e.key==='Escape')return closePz();if(P.key){if(/^[a-z]$/i.test(e.key)){e.preventDefault();P.key(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();P.key('⌫')}}});
+addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.target.id==='pd')return;if(e.key==='Escape')return closePz();if(e.key==='Enter'&&P.api.enter&&(e.target.tagName!=='BUTTON'||e.target.closest('.rc'))){e.preventDefault();return P.api.enter()}if(P.key){if(/^[a-z]$/i.test(e.key)){e.preventDefault();P.key(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();P.key('⌫')}}});
 /* Live text from Wikipedia, where this page is allowed to reach it */
 Live.onchange=()=>{$('live').textContent=Live.state.on?`Live puzzles are on. ${Live.count().toLocaleString('en-US')} extra items saved so far, and more arrive as you play.`:Live.count()>50?`Offline: using ${Live.count().toLocaleString('en-US')} saved items and the built-in library.`:'Live puzzles are not available here, so games use the built-in library.'};
 Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-23c';let newer='',asked=0;
+const BUILD='2026-12-23d';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
