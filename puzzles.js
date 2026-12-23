@@ -645,7 +645,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
   };
 
   // Odd Cargo lives in cargo.js, with its drawings in cargo-art.js
-  const ferry = root.Cargo.game, seats = root.Seats.game, shelf = root.Shelf.game, lantern = root.Lantern.game;
+  const ferry = root.Cargo.game, seats = root.Seats.game, shelf = root.Shelf.game, lantern = root.Lantern.game, keep = root.Keep.game;
 
   // Today's five: up to three favorites, then other puzzles from whichever group is short, never yesterday's if it can be helped.
   // Everything follows from the date and the favorites, so two devices agree. keep = solved already today, last = what was really shown yesterday.
@@ -657,5 +657,5 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
     return out;
   };
   return (day, favs, groups, keep = [], last = []) => { favs = favs.slice().sort(); const n = dayOf(day); let prev = []; for (let i = START; i < n; i++) prev = pickFive(iso(i), favs, groups, [], new Set(prev)); return pickFive(day, favs, groups, keep, new Set([...prev, ...last])); }; })();
-  root.Puzzles = { five, list: { guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift }, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
+  root.Puzzles = { five, list: { keep, guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift }, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -225,6 +225,8 @@ Moons of Uranus|Moons of Uranus|space|1`.split('\n').map(l => l.split('|'));
   root.Live = {
     state, names, add, topUp, load, lib, deal, feed, FEED,
     // Fill whatever is still thin
+    // One word, as the online dictionary has it: { tags, defs }, or null when it does not know it
+    async word(w) { const j = await get('https://api.datamuse.com/words', { sp: w, md: 'pd', max: '1' }); return j[0] && j[0].word === w && j[0].defs ? j[0] : null; },
     start() { topUp(); for (const k of KINDS) if (lib[k].length < LOW[k]) feed(k); },
     count: () => KINDS.reduce((n, k) => n + lib[k].length, articles.length + sentences.length + marks.length),
     mark() { const a = marks; if (a.length < 25) feed('trans'); return a.length ? a.splice(Math.floor(Math.random() * a.length), 1)[0] : null; },
