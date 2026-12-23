@@ -1,4 +1,4 @@
-// Fifteen longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
+// Nineteen longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
 // mount(el, puzzle, ui) draws it. ui.done() ends it, ui.say(text) shows a message, ui.miss() counts a mistake.
 (function (root) {
   const K = root.Gen.kit, Lex = root.Lex, cap = K.cap;
@@ -503,5 +503,112 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
     }
   };
 
-  root.Puzzles = { list: { guess, ricochet, crowns, hunt, crossword, picture, sudoku, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
+  /* ---------- Rungs ---------- */
+  const RUNGS = {}; // words by length, with a lookup from each pattern such as c_ld to the words that fit it
+  const rungs = n => { if (RUNGS[n]) return RUNGS[n]; const w = [...KNOWN].filter(x => x.length === n), by = {}; w.forEach(x => { for (let i = 0; i < n; i++) { const p = x.slice(0, i) + '_' + x.slice(i + 1); (by[p] = by[p] || []).push(x); } }); return RUNGS[n] = { by, next: x => [...x].flatMap((_, i) => by[x.slice(0, i) + '_' + x.slice(i + 1)] || []).filter(y => y !== x) }; };
+  const reach = (R, from) => { const d = new Map([[from, 0]]), q = [from]; for (let i = 0; i < q.length; i++) for (const y of R.next(q[i])) if (!d.has(y)) { d.set(y, d.get(q[i]) + 1); q.push(y); } return d; };
+  const ENDS = {}; const ends = n => ENDS[n] || (ENDS[n] = n === 5 ? FIVES : Lex.common.split(' ').filter(w => w.length === n && KNOWN.has(w) && !/^(john|mike|jack|bill|nick|gene|josh|jean|mark|rick|dick|cock|tits|slut|crap|piss|hell|damn|rape|nazi|anna|mary|jake|adam|carl|dave|fred|greg|jane|jeff|kate|kyle|lisa|luke|matt|paul|pete|phil|ross|ryan|sean|theo|tony|vera|iraq|iran|cuba|peru|rome|york|ohio|utah|kent)$/.test(w)));
+  const ladder = {
+    name: 'Rungs', topic: 'Word ladder', how: 'Turn the top word into the bottom one. Change one letter at a time, making a real word at every step.', color: '#ffb5cf', art: 'A→B',
+    make(r, lv) {
+      const { pick } = tools(r), n = lv === 5 ? 5 : 4, want = [3, 3, 4, 4, 5, 5][lv] || 4, R = rungs(n), W = ends(n), ok = new Set(W);
+      for (;;) { const a = pick(W), d = reach(R, a), far = [...d].filter(([w, k]) => k === want && ok.has(w) && [...w].filter((c, i) => c !== a[i]).length >= Math.min(n - 1, want)).map(x => x[0]); if (far.length) return { a, b: pick(far), par: want }; }
+    },
+    mount(el, z, ui) {
+      const n = z.a.length, R = rungs(n), way = [z.a]; let k = 0, busy = false, over = false; const cur = () => way[way.length - 1], row = (w, c, live) => `<div class="${c}">${[...w].map((l, i) => `<${live ? `button data-i="${i}"` : 'i'} class="${l === z.b[i] ? 'hit' : ''}${live && i === k ? ' cur' : ''}">${l.toUpperCase()}</${live ? 'button' : 'i'}>`).join('')}</div>`;
+      h(el, `<div class="ld"></div><p class="left"></p><div class="keys"></div>`);
+      const draw = () => { el.querySelector('.ld').innerHTML = way.slice(0, -1).map(w => row(w, 'was')).join('') + (over ? row(z.b, 'goal') : row(cur(), 'now', true) + '<p>to</p>' + row(z.b, 'goal')); el.querySelector('.left').textContent = over ? '' : `${way.length - 1} ${way.length === 2 ? 'step' : 'steps'} so far. It can be done in ${z.par}.`; };
+      const step = w => { way.push(w); if (w === z.b) { over = true; draw(); el.querySelector('.kb').remove(); const s = way.length - 1; ui.done(`in ${s} steps${s < z.par ? ', shorter than mine' : s === z.par ? ', the shortest way' : ''}`); } else { ui.say(''); const i = [...w].findIndex((c, j) => c !== z.b[j] && j !== k); if (w[k] === z.b[k] && i >= 0) k = i; draw(); } };
+      const key = async c => { if (over || busy) return; if (c === '⌫') { if (way.length > 1) way.pop(); return draw(); } const w = cur().slice(0, k) + c + cur().slice(k + 1); if (w === cur()) return; if (way.includes(w)) return ui.say(`You have already used ${cap(w)}.`); if (FULL.has(w) || w === z.b) return step(w); busy = true; ui.say(`Checking ${cap(w)}…`); const ok = await lookUp(w); busy = false; if (!el.isConnected || over) return; if (ok) step(w); else ui.say(`${cap(w)} is not a word I know.`); };
+      ui.keys(el.querySelector('.keys'), key); el.addEventListener('click', e => { const b = e.target.closest('.now [data-i]'); if (b) { k = +b.dataset.i; draw(); } });
+      draw(); ui.say(this.how + ' Tap a letter, then type its replacement.');
+      return { press(q) { if (q === 'ArrowLeft') k = (k + n - 1) % n; else if (q === 'ArrowRight') k = (k + 1) % n; else return false; draw(); return true; }, hint() { if (over) return; const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w) && !way.includes(w)).sort((a, b) => d.get(a) - d.get(b))[0]; if (!o) return ui.say('No way on from here. Delete goes back a step.'); k = [...o].findIndex((c, i) => c !== cur()[i]); draw(); ui.say(`Change letter ${k + 1} to ${o[k].toUpperCase()}.`); }, solve() { way.length = 1; while (!over) { const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w)).sort((a, b) => d.get(a) - d.get(b))[0]; step(o); } } };
+    }
+  };
+
+  /* ---------- Patchwork ---------- */
+  const patch = {
+    name: 'Patchwork', topic: 'Shikaku', how: 'Divide the grid into rectangles. Each holds one number, which is how many squares it covers. Drag from corner to corner; tap a patch to remove it.', color: '#93dfcf', art: '▦',
+    make(r, lv) {
+      const { int, pick } = tools(r), n = [5, 5, 6, 7, 7, 8][lv] || 6, N = n * n, most = n > 6 ? 9 : 8;
+      const at = (x, y, w, t) => { const o = []; for (let b = y; b < y + t; b++) for (let a = x; a < x + w; a++) o.push(b * n + a); return o; };
+      for (;;) {
+        const own = Array(N).fill(-1), sol = []; let bad = false;
+        for (let i = 0; i < N && !bad; i++) if (own[i] < 0) { const x = i % n, y = i / n | 0, o = []; for (let t = 1; y + t <= n; t++) for (let w = 1; x + w <= n && w * t <= most; w++) if (w * t > 1) { const c = at(x, y, w, t); if (c.every(j => own[j] < 0)) for (let q = 0; q < (w * t > 2 ? w > 1 && t > 1 ? 3 : 2 : 1); q++) o.push(c); } if (!o.length) { bad = true; break; } const c = pick(o); c.forEach(j => own[j] = sol.length); sol.push(c); }
+        if (bad || sol.filter(c => c.length === 2).length > n / 2) continue;
+        const num = Array(N).fill(0); sol.forEach(c => num[pick(c)] = c.length);
+        // Count ways to cover the grid, always filling the first gap; two is enough to reject
+        const full = Array(N).fill(false); let ways = 0, work = 0; const go = i => { while (i < N && full[i]) i++; if (i === N) return ++ways > 1; if (++work > 40000) return true; const x = i % n, y = i / n | 0; for (let t = 1; y + t <= n; t++) for (let w = 1; x + w <= n && w * t <= most; w++) { const c = at(x, y, w, t); if (c.some(j => full[j])) break; const q = c.filter(j => num[j]); if (q.length > 1) break; if (q.length && num[q[0]] === c.length) { c.forEach(j => full[j] = true); if (go(i + 1)) return true; c.forEach(j => full[j] = false); } } return false; };
+        if (!go(0) && ways === 1) return { n, num, sol };
+      }
+    },
+    mount(el, z, ui) {
+      const { n, num } = z, C = ['#ffc6d3', '#ffe58a', '#bfe9ff', '#d9ccff', '#ffcfa3', '#c9f0c0', '#f3c9f2', '#d8dce2']; let rects = [], a = -1, b = -1, over = false, pen = -1, hue = 0;
+      h(el, `<div class="pw" style="grid-template-columns:repeat(${n},1fr);--w:${n}">${num.map((v, i) => `<button data-i="${i}" aria-label="Row ${(i / n | 0) + 1}, column ${i % n + 1}${v ? ', number ' + v : ''}"></button>`).join('')}<div class="lay"></div></div><p class="left"></p><div class="btns"><button class="go ln" data-a="clear">Clear</button></div>`);
+      const box = (p, q) => { const x = [p % n, q % n].sort((m, k) => m - k), y = [p / n | 0, q / n | 0].sort((m, k) => m - k), c = []; for (let j = y[0]; j <= y[1]; j++) for (let i = x[0]; i <= x[1]; i++) c.push(j * n + i); return { x: x[0], y: y[0], w: x[1] - x[0] + 1, t: y[1] - y[0] + 1, c }; }, good = q => { const m = q.c.filter(i => num[i]); return m.length === 1 && num[m[0]] === q.c.length; };
+      const pct = v => v / n * 100 + '%', draw = () => { el.querySelector('.lay').innerHTML = rects.map(q => `<div class="${good(q) ? 'ok' : 'bad'}" style="left:${pct(q.x)};top:${pct(q.y)};width:${pct(q.w)};height:${pct(q.t)};--h:${C[q.hue]}"></div>`).join('') + num.map((v, i) => v ? `<b style="left:${pct(i % n)};top:${pct(i / n | 0)};width:${pct(1)};height:${pct(1)}">${v}</b>` : '').join('') + (a >= 0 ? (q => `<div class="pre" style="left:${pct(q.x)};top:${pct(q.y)};width:${pct(q.w)};height:${pct(q.t)}"><span>${q.c.length}</span></div>`)(box(a, b)) : ''); const f = rects.filter(good).reduce((s, q) => s + q.c.length, 0); el.querySelector('.left').textContent = `${f} of ${n * n} squares covered`; if (!over && f === n * n) { over = true; el.querySelector('.btns').remove(); ui.done(); } };
+      const put = q => { rects = rects.filter(o => !o.c.some(i => q.c.includes(i))); q.hue = hue++ % C.length; rects.push(q); }, drop = i => { rects = rects.filter(q => !q.c.includes(i)); };
+      drag(el.querySelector('.pw'), i => { if (!over) { a = b = i; draw(); } }, i => { if (!over && a >= 0) { b = i; draw(); } }, () => { if (over || a < 0) return; if (a === b) drop(a); else put(box(a, b)); a = b = -1; draw(); });
+      el.addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (e.target.closest('[data-a]') && !over) { rects = []; draw(); } else if (c && !e.detail && !over) { const i = +c.dataset.i; if (pen < 0) { if (rects.some(q => q.c.includes(i))) drop(i); else { pen = i; ui.say('Now choose the opposite corner.'); } } else { if (pen !== i) put(box(pen, i)); pen = -1; } draw(); } });
+      const same = (q, s) => q.c.length === s.length && s.every(i => q.c.includes(i));
+      draw(); return { hint() { if (over) return; const s = z.sol.filter(s => !rects.some(q => same(q, s))).sort((p, q) => q.length - p.length)[0]; put(box(s[0], s[s.length - 1])); ui.say('Here is one patch.'); draw(); }, solve() { rects = []; z.sol.forEach(s => put(box(s[0], s[s.length - 1]))); draw(); } };
+    }
+  };
+
+  /* ---------- Double Six ---------- */
+  const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const zoneOk = (q, v) => { const s = v.reduce((a, b) => a + b, 0); return q.t === '=' ? v.every(x => x === v[0]) : q.t === '≠' ? new Set(v).size === v.length : q.t === '<' ? s < q.n : q.t === '>' ? s > q.n : q.t === 's' ? s === q.n : true; };
+  const domino = {
+    name: 'Double Six', topic: 'Like Pips', how: 'Place every domino so each colored zone keeps its rule: a total, all equal (=) or all different (≠). Tap a domino to turn it, then drag it or tap a square.', color: '#e9c9a1', art: '⚅',
+    make(r, lv) {
+      const { int, pick, shuf } = tools(r), k = [5, 5, 6, 7, 8, 10][lv] || 6, S = 6, xy = i => [i % S, i / S | 0], nb = i => { const [x, y] = xy(i); return DIR.map(([a, b]) => x + a >= 0 && x + a < S && y + b >= 0 && y + b < S ? i + a + b * S : -1).filter(j => j >= 0); };
+      for (;;) {
+        const on = new Set(), put = []; for (let d = 0; d < k; d++) { const o = []; for (let i = 0; i < 36; i++) if (!on.has(i)) for (const j of nb(i)) if (!on.has(j)) { const t = [...nb(i), ...nb(j)].filter(q => on.has(q)).length; if (t || !d) o.push([i, j, t]); } const c = [pick(o), pick(o), pick(o)].sort((a, b) => b[2] - a[2])[0]; on.add(c[0]); on.add(c[1]); put.push([c[0], c[1]]); }
+        const free = new Set(on), zones = []; for (const s of shuf([...on])) { if (!free.has(s)) continue; const c = [s], n = pick([1, 2, 2, 3, 3, 4]); free.delete(s); while (c.length < n) { const o = c.flatMap(nb).filter(j => free.has(j)); if (!o.length) break; const j = pick(o); free.delete(j); c.push(j); } zones.push({ c }); }
+        if (zones.filter(q => q.c.length === 1).length > k * .45) continue;
+        for (let t = 0; t < 40; t++) {
+          const v = {}; zones.forEach(q => { const n = q.c.length, x = r(); q.t = n > 1 && x < .38 ? '=' : n > 2 && x < .55 ? '≠' : x < .8 ? 's' : x < .87 ? '<' : x < .94 ? '>' : ''; const one = int(0, 6), all = shuf([0, 1, 2, 3, 4, 5, 6]); q.c.forEach((c, i) => v[c] = q.t === '=' ? one : q.t === '≠' ? all[i] : int(0, 6)); });
+          const D = put.map(([a, b]) => [v[a], v[b]]), names = D.map(([a, b]) => Math.min(a, b) + '' + Math.max(a, b)); if (new Set(names).size < k || D.filter(([a, b]) => a === b).length > 2) continue;
+          let bare = 0; zones.forEach(q => { const s = q.c.reduce((n, c) => n + v[c], 0); if (q.t === '>' && s < 1) q.t = 's'; q.n = q.t === '<' ? s + int(1, 2) : q.t === '>' ? s - 1 : s; if (!q.t) bare += q.c.length; }); if (bare > 4) continue;
+          const X = [...on].map(i => i % S), Y = [...on].map(i => i / S | 0), x0 = Math.min(...X), y0 = Math.min(...Y), W = Math.max(...X) - x0 + 1, H = Math.max(...Y) - y0 + 1, f = i => (i % S - x0) + ((i / S | 0) - y0) * W, ord = shuf(put.map((_, i) => i));
+          return { W, H, on: [...on].map(f), zones: zones.map(q => ({ c: q.c.map(f).sort((a, b) => a - b), t: q.t, n: q.n })), dom: ord.map(i => D[i]), sol: ord.map(i => put[i].map(f)), rot: ord.map(() => int(0, 3)) };
+        }
+      }
+    },
+    mount(el, z, ui) {
+      const { W, H, dom } = z, on = new Set(z.on), pos = dom.map(() => null), rot = z.rot.slice(), zone = {}; z.zones.forEach((q, k) => q.c.forEach(c => zone[c] = k)); let sel = -1, over = false, grab = null;
+      // Neighboring zones get different colors
+      const C = ['#ffb3c4', '#a9d4ff', '#ffe07a', '#b4e8b8', '#cdb8ff', '#ffb984', '#9fe6e2'], hue = []; z.zones.forEach((q, k) => { const near = new Set(q.c.flatMap(c => [c % W ? c - 1 : -1, c % W < W - 1 ? c + 1 : -1, c - W, c + W]).filter(c => zone[c] !== undefined && zone[c] !== k).map(c => hue[zone[c]])); hue[k] = C.map((_, i) => (i + k) % C.length).find(i => !near.has(i)) ?? 0; });
+      const DOT = { tl: [22, 22], tr: [78, 22], ml: [22, 50], mm: [50, 50], mr: [78, 50], bl: [22, 78], br: [78, 78] }, FACE = [[], ['mm'], ['tl', 'br'], ['tl', 'mm', 'br'], ['tl', 'tr', 'bl', 'br'], ['tl', 'tr', 'mm', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr', 'bl', 'br']], half = v => `<svg viewBox="0 0 100 100" aria-hidden="true">${FACE[v].map(p => `<circle cx="${DOT[p][0]}" cy="${DOT[p][1]}" r="11"/>`).join('')}</svg>`;
+      const tile = (i, d) => { const [a, b] = dom[i], f = d > 1; return `<span class="dm ${d % 2 ? 'up' : ''}">${half(f ? b : a)}${half(f ? a : b)}</span>`; };
+      h(el, `<div class="dz" style="grid-template-columns:repeat(${W},1fr);--w:${W}">${Array.from({ length: W * H }, (_, i) => on.has(i) ? `<button data-i="${i}" style="background:${C[hue[zone[i]]]}"></button>` : '<i></i>').join('')}<div class="lay"></div></div><p class="left"></p><div class="rack"></div><div class="btns"><button class="go ln" data-a="turn">Turn</button><button class="go ln" data-a="clear">Clear</button></div>`);
+      const at = c => pos.findIndex(p => p && p.includes(c)), val = c => { const i = at(c); return i < 0 ? null : dom[i][pos[i].indexOf(c)]; }, label = q => q.t === 's' ? q.n : q.t === '<' || q.t === '>' ? q.t + q.n : q.t;
+      const edge = c => { const k = zone[c], o = [], x = c % W; for (const [bad, s] of [[x === W - 1 || zone[c + 1] !== k, '-2px 0'], [!x || zone[c - 1] !== k, '2px 0'], [zone[c - W] !== k, '0 2px'], [zone[c + W] !== k, '0 -2px']]) if (bad) o.push(`inset ${s} #0a0a0a`); return o.join(','); };
+      el.querySelectorAll('.dz [data-i]').forEach(b => b.style.boxShadow = edge(+b.dataset.i) + ',inset 0 0 0 .5px #0005');
+      const draw = () => {
+        el.querySelector('.lay').innerHTML = pos.map((p, i) => { if (!p) return ''; const a = Math.min(...p), v = Math.abs(p[0] - p[1]) === W && W > 1 || W === 1; return `<div class="put" style="left:${a % W / W * 100}%;top:${(a / W | 0) / H * 100}%;width:${(v ? 1 : 2) / W * 100}%;height:${(v ? 2 : 1) / H * 100}%">${tile(i, p[0] < p[1] ? v ? 1 : 0 : v ? 3 : 2)}</div>`; }).join('') + z.zones.map(q => { if (!q.t) return ''; const v = q.c.map(val), full = !v.includes(null), c = q.c[q.c.length - 1]; return `<em class="${full ? zoneOk(q, v) ? 'ok' : 'bad' : ''}" style="left:${(c % W + 1) / W * 100}%;top:${((c / W | 0) + 1) / H * 100}%">${label(q)}</em>`; }).join('');
+        el.querySelector('.rack') && (el.querySelector('.rack').innerHTML = dom.map((d, i) => pos[i] ? '' : `<button data-d="${i}" class="${sel === i ? 'cur' : ''}" aria-label="Domino ${d[0]} and ${d[1]}${sel === i ? ', selected' : ''}">${tile(i, rot[i])}</button>`).join(''));
+        el.querySelectorAll('.dz [data-i]').forEach(b => { const c = +b.dataset.i, q = z.zones[zone[c]], v = val(c); b.setAttribute('aria-label', `Row ${(c / W | 0) + 1}, column ${c % W + 1}, zone rule ${q.t ? label(q) : 'none'}, ${v === null ? 'empty' : v}`); });
+        const left = pos.filter(p => !p).length; el.querySelector('.left').textContent = over ? '' : left ? `${left} ${left === 1 ? 'domino' : 'dominoes'} to place` : 'All placed, but a rule is broken';
+        if (!over && !left && z.zones.every(q => zoneOk(q, q.c.map(val)))) { over = true; el.querySelectorAll('.rack,.btns').forEach(x => x.remove()); el.querySelector('.left').textContent = ''; ui.done(); }
+      };
+      const go = (c, d, s = 1) => { const x = c % W + DIR[d][0] * s, y = (c / W | 0) + DIR[d][1] * s; return x < 0 || x >= W || y < 0 || y >= H ? -1 : y * W + x; }, open = c => on.has(c) && at(c) < 0;
+      // Try the way it is turned, held by either half, then any other turn
+      const place = (i, c) => { if (!open(c)) return false; const d = rot[i], a = go(c, d), b = go(c, d, -1); if (open(a)) pos[i] = [c, a]; else if (open(b)) pos[i] = [b, c]; else for (const e of [1, 3, 2].map(k => (d + k) % 4)) if (open(go(c, e))) { pos[i] = [c, go(c, e)]; rot[i] = e; break; } if (!pos[i]) return false; sel = -1; return true; };
+      const lift = i => { const [a, b] = pos[i]; rot[i] = DIR.findIndex((_, d) => go(a, d) === b); pos[i] = null; sel = i; };
+      const tapD = i => { if (sel === i) rot[i] = (rot[i] + 1) % 4; else sel = i; draw(); }, tapC = c => { const i = at(c); if (i >= 0) lift(i); else if (sel < 0) ui.say('Pick a domino first.'); else ui.say(place(sel, c) ? '' : 'There is no room for a domino there.'); draw(); };
+      el.addEventListener('pointerdown', e => { if (over) return; const d = e.target.closest('[data-d]'), c = e.target.closest('.dz [data-i]'); if (!d && !c) return; const i = d ? +d.dataset.d : at(+c.dataset.i); grab = { i, c: c ? +c.dataset.i : -1, x: e.clientX, y: e.clientY, g: null }; e.preventDefault(); });
+      const move = e => { if (!grab) return; if (!el.isConnected) return stop(); if (!grab.g) { if (grab.i < 0 || Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 8) return; if (grab.c >= 0) lift(grab.i); sel = grab.i; draw(); const s = el.querySelector('.dz [data-i]').getBoundingClientRect().width, g = grab.g = document.createElement('div'), d = rot[grab.i]; g.className = 'ghost'; g.innerHTML = tile(grab.i, d); g.style.cssText = `width:${d % 2 ? s : 2 * s}px;height:${d % 2 ? 2 * s : s}px`; grab.ox = d === 2 ? 1.5 * s : .5 * s; grab.oy = d === 3 ? 1.5 * s : .5 * s; el.append(g); } grab.g.style.left = e.clientX - grab.ox + 'px'; grab.g.style.top = e.clientY - grab.oy + 'px'; };
+      const up = e => { if (!grab) return; const q = grab; grab = null; if (!q.g) { if (e.type === 'pointerup') q.c >= 0 ? tapC(q.c) : tapD(q.i); return; } q.g.remove(); const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest('.dz [data-i]'); if (c && el.contains(c)) { if (!place(q.i, +c.dataset.i)) ui.say('It does not fit there.'); } draw(); };
+      const stop = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      el.addEventListener('click', e => { const a = e.target.closest('[data-a]'), d = e.target.closest('[data-d]'), c = e.target.closest('.dz [data-i]'); if (over) return; if (a) { if (a.dataset.a === 'clear') pos.fill(null); else if (sel >= 0) rot[sel] = (rot[sel] + 1) % 4; else ui.say('Pick a domino first.'); draw(); } else if (!e.detail) { if (d) tapD(+d.dataset.d); else if (c) tapC(+c.dataset.i); } });
+      const right = i => pos[i] && z.sol[i].every(c => pos[i].includes(c)) && val(z.sol[i][0]) === dom[i][0], fix = i => { pos[i] = null; z.sol[i].forEach(c => { const j = at(c); if (j >= 0) pos[j] = null; }); pos[i] = z.sol[i].slice(); };
+      draw(); return { hint() { if (over) return; const i = dom.findIndex((_, i) => !right(i)); if (i >= 0) { fix(i); sel = -1; ui.say('Here is one domino.'); draw(); } }, solve() { dom.forEach((_, i) => fix(i)); draw(); } };
+    }
+  };
+
+  // Odd Cargo lives in cargo.js, with its drawings in cargo-art.js
+  const ferry = root.Cargo.game;
+
+  root.Puzzles = { list: { guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift }, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
 })(typeof window === 'undefined' ? globalThis : window);
