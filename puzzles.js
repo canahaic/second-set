@@ -1,4 +1,4 @@
-// Ten longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
+// Fifteen longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
 // mount(el, puzzle, ui) draws it. ui.done() ends it, ui.say(text) shows a message, ui.miss() counts a mistake.
 (function (root) {
   const K = root.Gen.kit, Lex = root.Lex, cap = K.cap;
@@ -17,8 +17,9 @@
   function drag(el, start, over, end) {
     let on = false; const cell = e => { const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest('[data-i]'); return c && el.contains(c) ? +c.dataset.i : -1; };
     el.style.touchAction = 'none';
-    el.addEventListener('pointerdown', e => { const c = cell(e); if (c < 0) return; e.preventDefault(); on = true; start(c); });
-    el.addEventListener('pointermove', e => { if (on) { const c = cell(e); if (c >= 0) over(c); } });
+    el.addEventListener('pointerdown', e => { const c = cell(e); if (c < 0) return; e.preventDefault(); on = true; px = e.clientX; py = e.clientY; last = c; start(c); });
+    // A quick swipe reports few points, so walk the line between them
+    let px = 0, py = 0, last = -1; el.addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - px, dy = e.clientY - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10)); for (let k = 1; k <= n; k++) { const c = cell({ clientX: px + dx * k / n, clientY: py + dy * k / n }); if (c >= 0 && c !== last) over(last = c); } px = e.clientX; py = e.clientY; });
     const stop = () => { if (on) { on = false; end(); } }; el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop); el.addEventListener('pointerleave', stop);
   }
 
@@ -262,7 +263,7 @@
   };
 
   /* ---------- Ricochet ---------- */
-  const FULL = new Set(); { let p = ''; for (const m of root.Words.all.matchAll(/([A-N])([a-z]+)/g)) FULL.add(p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]); }
+  const FULL = new Set(), KNOWN = new Set(); { let p = ''; for (const m of root.Words.all.matchAll(/([A-N])([a-z]+)(\.?)/g)) { FULL.add(p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]); if (m[3]) KNOWN.add(p); } }
   const mask = w => [...w].reduce((m, c) => m | 1 << c.charCodeAt(0) - 97, 0), SEED = root.Words.seed.split(' ').map(w => ({ w, m: mask(w) })), STARTS = {}; for (const x of SEED) (STARTS[x.w[0]] = STARTS[x.w[0]] || []).push(x);
   const RARE = mask('jqxz'), VOWELS = mask('aeiou'), checked = {};
   // For words missing from the built-in list: ask an online dictionary, names excluded
@@ -312,5 +313,195 @@
     }
   };
 
-  root.Puzzles = { list: { ricochet, crossword, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc, FULL };
+  /* ---------- Hunch ---------- */
+  const DAY = date => { const [y, m, d] = date.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); }, FIVES = root.Words.five.split(' '), DEAL = tools(seeded('hunch')).shuf(FIVES), wrap = (i, n) => (i % n + n) % n;
+  // Green first, then yellow for as many copies as are left
+  const score = (g, a) => { const o = Array(5).fill(1), left = {}; [...a].forEach((c, i) => { if (g[i] === c) o[i] = 3; else left[c] = (left[c] || 0) + 1; }); [...g].forEach((c, i) => { if (o[i] === 1 && left[c] > 0) { left[c]--; o[i] = 2; } }); return o; };
+  const guess = {
+    name: 'Hunch', topic: 'Like Wordle', how: 'Guess the five-letter word. Green is in place, yellow is in the word but elsewhere. Four at once is the hard version.', color: '#ffc58a', art: '?',
+    make(r, lv, date) {
+      if (!date) { const w = tools(r).some(FIVES, 5); return { sets: [[w[0]], w.slice(1)] }; }
+      const d = DAY(date), n = DEAL.length, half = n >> 1; return { sets: [[DEAL[wrap(d, n)]], [0, 1, 2, 3].map(k => DEAL[wrap(d * 4 + k + half, n)])] };
+    },
+    mount(el, z, ui) {
+      let four = 0, ans, tries, max, cur, busy = false, over = false, told;
+      const reset = f => { four = f; ans = z.sets[f]; tries = []; max = f ? 9 : 6; cur = ''; told = new Set(); build(); };
+      const solved = k => tries.indexOf(ans[k]);
+      const build = () => { h(el, `<div class="seg"><button data-m="0" aria-pressed="${!four}">One word</button><button data-m="1" aria-pressed="${!!four}">Four at once</button></div><div class="hq${four ? ' four' : ''}">${ans.map(() => `<div>${'<i></i>'.repeat(max * 5)}</div>`).join('')}</div><p class="left"></p><div class="keys"></div>`); const kb = el.querySelector('.keys'); ui.keys(kb, key); kb.lastChild.insertAdjacentHTML('afterbegin', '<button class="ent" data-a="go">Enter</button>'); draw(); };
+      const COL = ['#fff', '#ffffff55', '#ffe14d', '#45cf80'];
+      const draw = () => {
+        const boards = el.querySelectorAll('.hq > div'), best = ans.map(() => ({}));
+        ans.forEach((a, k) => { const end = solved(k), rows = end < 0 ? tries : tries.slice(0, end + 1), cells = boards[k].children; boards[k].className = end >= 0 ? 'won' : ''; boards[k].setAttribute('aria-label', rows.map(g => g + ' ' + score(g, a).map(x => ['', 'no', 'elsewhere', 'yes'][x]).join(' ')).join('. ')); for (let y = 0; y < max; y++) { const g = rows[y] || (y === tries.length && end < 0 && !over ? cur : ''), s = rows[y] ? score(rows[y], a) : null; for (let x = 0; x < 5; x++) { const c = cells[y * 5 + x]; c.textContent = (g[x] || '').toUpperCase(); c.className = s ? 's' + s[x] : g[x] ? 'on' : ''; if (s) best[k][g[x]] = Math.max(best[k][g[x]] || 0, s[x]); } } });
+        // Each key shows its state on every board: one color, or four quarters in board order
+        el.querySelectorAll('[data-key]').forEach(b => { const c = b.dataset.key, v = ans.map((_, k) => solved(k) >= 0 ? 1 : best[k][c] || 0), gone = v.every(x => x === 1); b.style.background = c === '⌫' ? '' : gone ? '#0002' : four ? `conic-gradient(${[1, 3, 2, 0].map((k, i) => `${COL[v[k]]} ${i * 25}% ${i * 25 + 25}%`).join(',')})` : COL[v[0]]; b.style.color = c === '⌫' ? '' : '#0a0a0a'; b.style.opacity = gone && c !== '⌫' ? .45 : ''; });
+        el.querySelector('.left').textContent = over ? '' : `${max - tries.length} ${max - tries.length === 1 ? 'guess' : 'guesses'} left` + (four ? `, ${ans.filter((_, k) => solved(k) < 0).length} words to find` : '');
+      };
+      const play = w => { tries.push(w); cur = ''; if (ans.every((_, k) => solved(k) >= 0)) { finish(); ui.done(`in ${tries.length} ${tries.length === 1 ? 'guess' : 'guesses'}`); } else if (tries.length >= max) { finish(); const miss = ans.filter((_, k) => solved(k) < 0); el.insertAdjacentHTML('beforeend', `<p>${miss.length > 1 ? 'The words were' : 'The word was'} <b>${miss.map(cap).join(', ')}</b></p>`); ui.lost(); } else { ui.say(tries.length === 1 && !four ? 'Green is in place. Yellow belongs elsewhere.' : ''); draw(); } };
+      const finish = () => { over = true; draw(); el.querySelectorAll('.seg,.kb').forEach(x => x.remove()); };
+      const enter = async () => { if (over || busy) return; const w = cur; if (w.length < 5) return ui.say('Five letters, please.'); if (tries.includes(w)) return ui.say('You already tried that.'); if (FULL.has(w) || ans.includes(w)) return play(w); busy = true; ui.say(`Checking ${cap(w)}…`); const ok = await lookUp(w); busy = false; if (!el.isConnected || over) return; if (ok) play(w); else ui.say(`${cap(w)} is not in the word list.`); };
+      const key = c => { if (over || busy) return; if (c === '⌫') cur = cur.slice(0, -1); else if (cur.length < 5) cur += c; draw(); };
+      el.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if (e.target.closest('[data-a=go]')) enter(); else if (m && !over && !busy && +m.dataset.m !== four) { if (tries.length) return ui.say('Finish this one first, or go back and start again.'); reset(+m.dataset.m); } });
+      reset(0);
+      return { enter, hint() { if (over) return; const k = ans.findIndex((_, i) => solved(i) < 0), a = ans[k], known = new Set(tries.flatMap(g => [...g].map((c, i) => c === a[i] ? i : -1))), i = [2, 0, 4, 1, 3].find(i => !known.has(i) && !told.has(k + '-' + i)); if (i === undefined) return ui.say('You have every letter now.'); told.add(k + '-' + i); ui.say(`Letter ${i + 1}${four ? ` of word ${k + 1}` : ''} is ${a[i].toUpperCase()}.`); }, solve() { ans.forEach(a => over || tries.includes(a) || play(a)); }, four: () => reset(1) };
+    }
+  };
+
+  /* ---------- Petals ---------- */
+  let LONG = null; const longs = () => LONG || (LONG = [...FULL].filter(w => w.length > 3 && !w.includes('s')).map(w => ({ w, m: mask(w), f: KNOWN.has(w) })).filter(x => bits(x.m) < 8));
+  const store = v => { try { if (v) localStorage.setItem('ss.hunt', JSON.stringify(v)); return JSON.parse(localStorage.getItem('ss.hunt') || '{}'); } catch (e) { return {}; } };
+  const hunt = {
+    name: 'Petals', topic: 'Like Spelling Bee', how: 'Make words of four or more letters. Always use the middle letter, and use any letter as often as you like.', color: '#ff9c8f', art: '✿',
+    make(r, lv, date) {
+      const { pick, shuf } = tools(r), all = longs(), full = all.filter(x => x.f && bits(x.m) === 7 && x.w.length < 12);
+      for (;;) {
+        const m = pick(full).m, ls = shuf([...'abcdefghijklmnopqrstuvwxyz'].filter((_, i) => m >> i & 1)), pool = all.filter(x => !(x.m & ~m));
+        for (const mid of ls) { const c = mask(mid), ok = pool.filter(x => x.m & c), easy = ok.filter(x => x.f), pts = easy.reduce((n, x) => n + points(x.w), 0); if (easy.length < 16 || easy.length > 60 || pts < 50) continue; return { mid, out: ls.filter(l => l !== mid), words: ok.map(x => x.w), easy: easy.map(x => x.w), goal: Math.min(90, Math.round(pts * (lv < 3 ? .4 : lv < 5 ? .5 : .6))), date }; }
+      }
+    },
+    mount(el, z, ui) {
+      const ok = new Set(z.words), saved = z.date && store()[z.date] || { w: [], t: 0 }, got = saved.w.filter(w => ok.has(w) || w.length > 3); let out = z.out.slice(), cur = '', over = false, busy = false, hints = 0; const sum = () => got.reduce((n, w) => n + points(w), 0), LV = ['Seed', 'Sprout', 'Leaf', 'Bud', 'Bloom'];
+      h(el, `<p class="trace" aria-live="polite"></p><div class="hb"><button class="mid" data-l="${z.mid}">${z.mid.toUpperCase()}</button>${out.map((_, i) => `<button data-o="${i}" style="left:${50 + 33 * Math.sin(i * Math.PI / 3)}%;top:${50 - 33 * Math.cos(i * Math.PI / 3)}%"></button>`).join('')}</div><div class="btns"><button class="go ln" data-a="del">Delete</button><button class="go ln" data-a="mix">Shuffle</button><button class="go" data-a="go">Enter</button></div><div class="meter"><i></i></div><p class="left"></p><p class="got"></p>`);
+      const draw = () => { const s = sum(), k = Math.min(4, Math.floor(s / z.goal * 4)); el.querySelectorAll('[data-o]').forEach((b, i) => { b.dataset.l = out[i]; b.textContent = out[i].toUpperCase(); }); el.querySelector('.trace').innerHTML = [...cur].map(c => c === z.mid ? `<u>${c.toUpperCase()}</u>` : c.toUpperCase()).join('') || '&nbsp;'; el.querySelector('.meter i').style.width = Math.min(100, s / z.goal * 100) + '%'; el.querySelector('.left').innerHTML = `<b>${LV[k]}</b> · ${s} of ${z.goal} points · ${got.length} ${got.length === 1 ? 'word' : 'words'}`; el.querySelector('.got').textContent = got.slice().sort().map(cap).join(', '); };
+      const keep = gone => { if (!z.date) return; const a = store(); if (gone) delete a[z.date]; else a[z.date] = { w: got, t: ui.time() }; Object.keys(a).sort().slice(0, -12).forEach(k => delete a[k]); store(a); };
+      const accept = w => { got.push(w); cur = ''; const p = points(w), all7 = bits(mask(w)) === 7; if (sum() >= z.goal) { over = true; keep(true); draw(); el.querySelectorAll('.btns,.trace').forEach(x => x.remove()); const left = z.easy.filter(x => !got.includes(x)).sort((a, b) => b.length - a.length).slice(0, 12); if (left.length) el.insertAdjacentHTML('beforeend', `<p>Also in there: ${left.map(cap).join(', ')}</p>`); ui.done(`full bloom with ${got.length} words`); } else { keep(); ui.say(all7 ? `All seven letters! ${p} points.` : `${cap(w)}, ${p} ${p === 1 ? 'point' : 'points'}.`); draw(); } };
+      const enter = async () => { if (over || busy || !cur) return; const w = cur, no = t => { cur = ''; ui.say(t); draw(); }; if (w.length < 4) return no('Words need at least four letters.'); if (!w.includes(z.mid)) return no(`Every word needs the middle letter, ${z.mid.toUpperCase()}.`); if (got.includes(w)) return no('You already have that one.'); if (ok.has(w)) return accept(w); busy = true; ui.say(`Checking ${cap(w)}…`); const y = await lookUp(w); busy = false; if (!el.isConnected || over) return; if (y) accept(w); else no(`${cap(w)} is not in the word list.`); };
+      const add = c => { if (over || busy) return; if (c === '⌫') cur = cur.slice(0, -1); else if (c === z.mid || out.includes(c)) { if (cur.length < 15) cur += c; } else return ui.say(`There is no ${c.toUpperCase()} here.`); draw(); };
+      ui.keys(document.createElement('div'), add);
+      el.addEventListener('click', e => { const l = e.target.closest('[data-l]'), a = e.target.closest('[data-a]'); if (l) add(l.dataset.l); else if (a && a.dataset.a === 'go') enter(); else if (a && a.dataset.a === 'del') add('⌫'); else if (a) { out = K.shuf(out); draw(); } });
+      draw(); if (got.length) ui.say('Welcome back. Your words are still here.');
+      return { enter, secs: saved.t, hint() { if (over) return; const left = z.easy.filter(w => !got.includes(w)); if (!left.length) return ui.say('You have found every common word.'); const w = left[hints++ % left.length]; ui.say(`Try a ${w.length}-letter word starting with ${w.slice(0, 2).toUpperCase()}.`); }, solve() { for (const w of z.easy) if (!over && !got.includes(w)) accept(w); } };
+    }
+  };
+  function points(w) { return (w.length === 4 ? 1 : w.length) + (bits(mask(w)) === 7 ? 7 : 0); }
+
+  /* ---------- Crown Court ---------- */
+  const crowns = {
+    name: 'Crown Court', topic: 'Like Queens', how: 'Place one crown in every row, column and color. Crowns cannot touch, even at a corner. Tap once for a cross, twice for a crown.', color: '#f3a8f0', art: '♛',
+    make(r, lv) {
+      const { pick, shuf } = tools(r), n = lv < 3 ? 7 : lv < 5 ? 8 : 9, N = n * n, R = [...Array(n).keys()], X = i => i % n, Y = i => i / n | 0;
+      const nb = Array.from({ length: N }, (_, i) => [X(i) && i - 1, X(i) < n - 1 && i + 1, Y(i) && i - n, Y(i) < n - 1 && i + n].filter((v, k) => v !== false && !(v === 0 && !(k === 0 && i === 1 || k === 2 && i === n))));
+      const touch = (a, b) => Math.abs(X(a) - X(b)) < 2 && Math.abs(Y(a) - Y(b)) < 2;
+      const joined = (reg, k, skip) => { const c = reg.map((v, i) => i).filter(i => reg[i] === k && i !== skip); if (!c.length) return false; const seen = new Set([c[0]]), q = [c[0]]; while (q.length) for (const j of nb[q.pop()]) if (reg[j] === k && j !== skip && !seen.has(j)) { seen.add(j); q.push(j); } return seen.size === c.length; };
+      // Any solution other than the intended one
+      const other = (reg, sol) => { const at = []; const go = (y, cols, regs) => { if (y === n) return at.some((v, i) => v !== sol[i]); for (let x = 0; x < n; x++) { const i = y * n + x; if (cols >> x & 1 || regs >> reg[i] & 1 || y && Math.abs(X(at[y - 1]) - x) < 2) continue; at[y] = i; if (go(y + 1, cols | 1 << x, regs | 1 << reg[i])) return true; } return false; }; return go(0, 0, 0) ? at : null; };
+      // Can it be worked out without guessing? A square is ruled out when a crown there would leave some line or color with no room.
+      const fair = reg => { const on = Array(N).fill(true), G = [...R.map(y => R.map(x => y * n + x)), ...R.map(x => R.map(y => y * n + x)), ...R.map(k => reg.map((v, i) => i).filter(i => reg[i] === k))]; let left = N, more = true; while (more) { more = false; for (let i = 0; i < N; i++) if (on[i]) for (const g of G) if (!g.includes(i) && g.every(j => !on[j] || X(j) === X(i) || Y(j) === Y(i) || reg[j] === reg[i] || touch(i, j))) { on[i] = false; left--; more = true; break; } } return left === n; };
+      for (;;) {
+        let c; do c = shuf(R); while (c.some((x, i) => i && Math.abs(x - c[i - 1]) < 2));
+        const sol = c.map((x, y) => y * n + x), reg = Array(N).fill(-1), w = R.map(() => .15 + r() * r()); sol.forEach((s, k) => reg[s] = k); let left = N - n;
+        while (left) { const k = pick(R); if (r() > w[k]) continue; const f = []; reg.forEach((v, i) => { if (v === k) for (const j of nb[i]) if (reg[j] < 0) f.push(j); }); if (f.length) { reg[pick(f)] = k; left--; } else w[k] = .02; }
+        for (let t = 0; t < 80; t++) {
+          const a = other(reg, sol); if (!a) { if (R.filter(k => reg.filter(v => v === k).length === 1).length <= (lv < 5 ? 1 : 0) && fair(reg)) return { n, reg, sol }; break; }
+          let done = false; for (const i of shuf(a.filter(i => !sol.includes(i)))) { const k = reg[i], to = nb[i].map(j => reg[j]).filter(v => v !== k); if (to.length && joined(reg, k, i)) { reg[i] = pick(to); done = true; break; } } if (!done) break;
+        }
+      }
+    },
+    mount(el, z, ui) {
+      const { n, reg, sol } = z, N = n * n, st = Array(N).fill(0), fixed = new Set(), C = ['#ffb3c4', '#ffe07a', '#a5e8b8', '#a9d4ff', '#cdb8ff', '#ffb984', '#ffffff', '#8fe6e4', '#c9c9ce'], crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 19 1.500 7.500l6 4L12 4l4.500 7.500 6-4L20.500 19z"/></svg>'; let over = false, from = -1, moved = false, val = 1;
+      const edge = i => { const o = [], x = i % n, y = i / n | 0, t = (c, s) => c && o.push(s); t(x === n - 1 ? 0 : reg[i + 1] !== reg[i], 'inset -2px 0 #0a0a0a'); t(x && reg[i - 1] !== reg[i], 'inset 2px 0 #0a0a0a'); t(y && reg[i - n] !== reg[i], 'inset 0 2px #0a0a0a'); t(y === n - 1 ? 0 : reg[i + n] !== reg[i], 'inset 0 -2px #0a0a0a'); return [...o, 'inset 0 0 0 .5px #0006'].join(','); };
+      h(el, `<div class="qn" style="grid-template-columns:repeat(${n},1fr);--w:${n}">${reg.map((k, i) => `<button data-i="${i}" style="background:${C[k]};box-shadow:${edge(i)}"></button>`).join('')}</div><p class="left"></p><div class="btns"><button class="go ln" data-a="clear">Clear</button></div>`);
+      const cells = [...el.querySelectorAll('[data-i]')], put = () => st.map((v, i) => i).filter(i => st[i] === 2), clash = (a, b) => a !== b && (a % n === b % n || (a / n | 0) === (b / n | 0) || reg[a] === reg[b] || Math.abs(a % n - b % n) < 2 && Math.abs((a / n | 0) - (b / n | 0)) < 2);
+      const draw = () => { const p = put(), bad = new Set(p.filter(a => p.some(b => clash(a, b)))); cells.forEach((b, i) => { const v = st[i]; if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === 2 ? crown : v ? '×' : ''; } b.className = bad.has(i) ? 'bad' : fixed.has(i) ? 'fix' : ''; b.setAttribute('aria-label', `Row ${(i / n | 0) + 1}, column ${i % n + 1}, color ${reg[i] + 1}${v === 2 ? ', crown' : v ? ', crossed out' : ''}`); }); el.querySelector('.left').textContent = `${p.length} of ${n} crowns` + (bad.size ? '. Some of them clash.' : ''); if (!over && p.length === n && !bad.size) { over = true; el.querySelector('.btns').remove(); ui.done(); } };
+      const tap = i => { if (over || fixed.has(i)) return; st[i] = (st[i] + 1) % 3; draw(); };
+      drag(el.querySelector('.qn'), i => { from = i; moved = false; }, i => { if (over || i === from && !moved) return; if (!moved) { moved = true; val = st[from] === 1 ? 0 : 1; if (st[from] !== 2) st[from] = val; } if (st[i] !== 2) st[i] = val; draw(); }, () => { if (!moved) tap(from); });
+      el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !e.detail) tap(+b.dataset.i); if (e.target.closest('[data-a]') && !over) { st.forEach((_, i) => { if (!fixed.has(i)) st[i] = 0; }); draw(); } });
+      draw(); return { hint() { if (over) return; const wrong = put().filter(i => !sol.includes(i)); if (wrong.length) { wrong.forEach(i => st[i] = 1); ui.say(`${wrong.length === 1 ? 'One crown was' : wrong.length + ' crowns were'} in the wrong place, so I crossed ${wrong.length === 1 ? 'it' : 'them'} out.`); } else { const i = sol.find(i => st[i] !== 2); st[i] = 2; fixed.add(i); ui.say('Here is one crown.'); } draw(); }, solve() { st.fill(0); sol.forEach(i => st[i] = 2); draw(); } };
+    }
+  };
+
+  /* ---------- Six Pack ---------- */
+  const S6 = [...Array(36).keys()], UNIT = [0, 1, 2, 3, 4, 5].flatMap(k => [S6.filter(i => (i / 6 | 0) === k), S6.filter(i => i % 6 === k), S6.filter(i => (i / 12 | 0) * 2 + (i % 6 / 3 | 0) === k)]), PEER = S6.map(i => [...new Set(UNIT.filter(u => u.includes(i)).flat())].filter(j => j !== i));
+  const can = (g, i) => { let m = 126; for (const j of PEER[i]) m &= ~(1 << g[j]); return m; };
+  const fills = (g, lim, order) => { let b = -1, bm = 0, bn = 9; for (let i = 0; i < 36; i++) if (!g[i]) { const m = can(g, i), n = bits(m); if (n < bn) { b = i; bm = m; bn = n; } } if (b < 0) return 1; let t = 0; for (const v of order) if (bm >> v & 1) { g[b] = v; t += fills(g, lim - t, order); if (t >= lim) return t; g[b] = 0; } return t; };
+  const plainly = g0 => { const g = g0.slice(); for (let more = true; more;) { more = false; for (let i = 0; i < 36; i++) if (!g[i]) { const m = can(g, i); if (bits(m) === 1) { g[i] = 31 - Math.clz32(m); more = true; } } for (const u of UNIT) for (let v = 1; v < 7; v++) if (!u.some(i => g[i] === v)) { const o = u.filter(i => !g[i] && can(g, i) >> v & 1); if (o.length === 1) { g[o[0]] = v; more = true; } } } return !g.includes(0); };
+  const sudoku = {
+    name: 'Six Pack', topic: 'Mini sudoku', how: 'Fill every row, column and box with 1 to 6, using each number once.', color: '#8cc8ff', art: '6',
+    make(r, lv) {
+      const { shuf } = tools(r), sol = Array(36).fill(0), row = shuf([1, 2, 3, 4, 5, 6]); row.forEach((v, i) => sol[i] = v); fills(sol, 1, shuf([1, 2, 3, 4, 5, 6]));
+      const g = sol.slice(), want = [18, 17, 14, 12, 11, 9][lv] || 14; let n = 36; for (const i of shuf(S6)) { if (n <= want) break; const v = g[i]; g[i] = 0; if (lv < 5 ? plainly(g) : fills(g.slice(), 2, [1, 2, 3, 4, 5, 6]) === 1) n--; else g[i] = v; } return { sol, given: g };
+    },
+    mount(el, z, ui) {
+      const v = z.given.slice(), notes = S6.map(() => new Set()), lock = new Set(S6.filter(i => v[i])); let k = v.indexOf(0), pen = false, over = false;
+      h(el, `<div class="sd">${S6.map(i => `<button data-i="${i}" class=""></button>`).join('')}</div><p class="left"></p><div class="tray">${[1, 2, 3, 4, 5, 6].map(x => `<button data-n="${x}">${x}</button>`).join('')}</div><div class="btns" style="margin-top:12px"><button class="go ln" data-a="pen" aria-pressed="false">Notes off</button><button class="go ln" data-a="del">Erase</button></div>`);
+      const cells = [...el.querySelectorAll('[data-i]')], draw = () => { cells.forEach((b, i) => { const x = v[i], bad = x && PEER[i].some(j => v[j] === x); b.innerHTML = x || (notes[i].size ? `<small>${[1, 2, 3, 4, 5, 6].map(q => `<span>${notes[i].has(q) ? q : ''}</span>`).join('')}</small>` : ''); b.className = (lock.has(i) ? 'given ' : '') + (bad ? 'bad ' : '') + (over ? '' : i === k ? 'cur' : x && x === v[k] ? 'same' : PEER[k].includes(i) ? 'in' : ''); b.setAttribute('aria-label', `Row ${(i / 6 | 0) + 1}, column ${i % 6 + 1}, ${x || 'empty'}`); }); el.querySelectorAll('[data-n]').forEach(b => b.disabled = v.filter(x => x === +b.dataset.n).length === 6); const e = v.filter(x => !x).length; el.querySelector('.left').textContent = over ? '' : `${e} ${e === 1 ? 'square' : 'squares'} to fill`; };
+      const test = () => { if (v.every((x, i) => x === z.sol[i])) { over = true; draw(); el.querySelectorAll('.tray,.btns').forEach(x => x.remove()); ui.done(); } else { if (!v.includes(0)) ui.say('The grid is full, but something is off. Hint clears wrong numbers.'); draw(); } };
+      const set = x => { if (over || lock.has(k)) return; if (!x) { v[k] = 0; notes[k].clear(); return draw(); } if (pen) { if (!v[k]) notes[k].has(x) ? notes[k].delete(x) : notes[k].add(x); return draw(); } if (v[k] === x) { v[k] = 0; return draw(); } v[k] = x; notes[k].clear(); PEER[k].forEach(j => notes[j].delete(x)); test(); };
+      const flip = () => { pen = !pen; const b = el.querySelector('[data-a=pen]'); b.textContent = pen ? 'Notes on' : 'Notes off'; b.setAttribute('aria-pressed', pen); b.classList.toggle('ln', !pen); };
+      el.addEventListener('click', e => { const c = e.target.closest('[data-i]'), n = e.target.closest('[data-n]'), a = e.target.closest('[data-a]'); if (over) return; if (c) { k = +c.dataset.i; draw(); } else if (n) set(+n.dataset.n); else if (a) a.dataset.a === 'del' ? set(0) : flip(); });
+      const press = q => { if (over) return false; const d = { ArrowLeft: k % 6 ? -1 : 0, ArrowRight: k % 6 < 5 ? 1 : 0, ArrowUp: k > 5 ? -6 : 0, ArrowDown: k < 30 ? 6 : 0 }[q]; if (d !== undefined) { k += d; draw(); if (el.contains(document.activeElement)) cells[k].focus(); } else if (/^[1-6]$/.test(q)) set(+q); else if (q === 'Backspace' || q === 'Delete' || q === '0') set(0); else if (q === 'n') flip(); else return false; return true; };
+      draw(); return { press, hint() { if (over) return; const bad = S6.filter(i => v[i] && v[i] !== z.sol[i]); if (bad.length) { bad.forEach(i => v[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'number' : 'numbers'}.`); return draw(); } const e = S6.filter(i => !v[i]), i = v[k] ? e.sort((a, b) => bits(can(v, a)) - bits(can(v, b)))[0] : k; v[i] = z.sol[i]; lock.add(i); notes[i].clear(); k = i; test(); }, solve() { z.sol.forEach((x, i) => v[i] = x); test(); } };
+    }
+  };
+
+  /* ---------- Hidden Picture ---------- */
+  // Drawings are ten squares wide, with rows separated by slashes
+  const ART = `
+a house|....##..../...####.#./..#######./.########./##########/.########./.##..#..#./.##..#..#./.##..####./.##..####.
+a coffee mug|........../#######.../#######.../#########./#######.##/#######..#/#######.##/#########./#######.../.#####....
+a heart|........../.###..###./##########/##########/##########/##########/.########./..######../...####.../....##....
+a pine tree|....##..../...####.../..######../...####.../..######../.########./..######../.########./##########/....##....
+a cat|#........#/##......##/###.##.###/##########/##.####.##/##.####.##/##########/####..####/.###..###./..######..
+a fish|........../..####...#/.######.##/##.#######/##########/##########/.######.##/..####...#/...##...../..........
+a sailboat|....#...../....##..../....###.../.##.####../.##.#####./###.######/....#...../##########/.########./..######..
+a mushroom|...####.../..######../.##..####./###..##.##/##########/##.####..#/..######../....##..../...####.../...####...
+an umbrella|....##..../..######../.########./##########/##########/#.##..##.#/....##..../....##..../.#..##..../.####.....
+a rocket|....##..../...####.../...#..#.../...#..#.../...####.../..######../.########./##.####.##/#..#..#..#/...#..#...
+a snowman|..######../...####.../..#.##.#../..######../...####.../.########./.###.####./.########./.###.####./..######..
+a crown|........../....##..../#...##...#/##.####.##/##########/##########/##########/#..#..#..#/##########/..........
+a key|.####...../##..##..../#....#..../##..##..../.####...../..##....../..####..../..##....../..####..../..##......
+a car|........../..#####.../.##.#.##../.#..#..#../##########/##########/##########/.##....##./.##....##./..........
+a tulip|.#..##..#./.##.##.##./.########./.########./..######../....##..../.#..##..#./.##.##.##./..######../....##....
+a duck|........../.####...../.#.###..../######..../..####...#/..########/.#########/.########./..######../...#..#...
+a ghost|...####.../..######../.########./.##.##.##./.##.##.##./.########./.########./.########./.########./.#..##..#.
+an ice cream|...####.../..######../.########./.########./##########/.########./..#.##.#../...####.../...####.../....##....
+an apple|.....##.../....##..../.###.####./##########/#.########/#.########/##########/.########./.########./..##..##..
+a butterfly|..#....#../...#..#.../###.##.###/#..####..#/#..####..#/###.##.###/..######../.##.##.##./.#..##..#./.##....##.
+a light bulb|..######../.########./##########/###.##.###/####..####/.##.##.##./..######../...####.../........../...####...
+an anchor|....##..../...#..#.../....##..../..######../....##..../....##..../#...##...#/##..##..##/.########./...####...
+a robot|....##..../.########./.#..##..#./.#..##..#./.########./.##....##./.########./....##..../##########/#.######.#
+a star|....##..../....##..../...####.../##########/.########./..######../..######../.###..###./.##....##./.#......#.
+a cactus|....##..../....##..#./.#..##..#./.#..##..#./.#..#####./.#####..../....##..../....##..../..######../..######..
+a rabbit|.##....##./.##....##./.##....##./.##....##./.########./##.####.##/##########/####..####/.########./..######..
+the moon|...####.../.####...../.###....../###......./###......./###......./###......#/.###....##/.########./...####...
+some music|...#######/...#######/...#.....#/...#.....#/...#.....#/...#.....#/.###...###/####..####/####..####/.##....##.
+a padlock|...####.../..#....#../..#....#../.########./.########./.###..###./.###..###./.########./.########./..........
+a present|..##..##../.#..##..#./..######../##########/##########/.###..###./.###..###./.###..###./.###..###./.########.
+a trophy|.########./##########/#.######.#/##.####.##/.########./...####.../....##..../....##..../...####.../..######..
+a camera|........../...####.../.########./##########/###....###/##..##..##/##..##..##/###....###/##########/..........`.trim().split('\n').map(l => { const [n, a] = l.split('|'); return { n, g: [...a.replace(/\//g, '')].map(c => c === '#' ? 1 : 0) }; });
+  const clue = m => { const o = []; let n = 0; for (let i = 0; i < 10; i++) if (m >> i & 1) n++; else if (n) { o.push(n); n = 0; } if (n) o.push(n); return o.length ? o : [0]; }, FIT = {}; for (let m = 0; m < 1024; m++) { const k = clue(m).join(); (FIT[k] = FIT[k] || []).push(m); }
+  const T10 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], LINES = [...T10.map(y => T10.map(x => y * 10 + x)), ...T10.map(x => T10.map(y => y * 10 + x))], lineOf = (g, l) => l.reduce((m, c, i) => m | (g[c] === 1 ? 1 << i : 0), 0);
+  // Works through one line at a time, the way a person would
+  const work = (keys, given) => { const g = Array(100).fill(-1); given.forEach(([i, v]) => g[i] = v); for (let more = true; more;) { more = false; LINES.forEach((l, k) => { let and = 1023, or = 0; for (const m of FIT[keys[k]]) if (l.every((c, i) => g[c] < 0 || g[c] === (m >> i & 1))) { and &= m; or |= m; } l.forEach((c, i) => { if (g[c] < 0) { if (and >> i & 1) { g[c] = 1; more = true; } else if (!(or >> i & 1)) { g[c] = 0; more = true; } } }); }); } return g; };
+  // Endless mirrored creatures, for days without a drawing
+  function creature(r) {
+    const { int, pick } = tools(r), g = Array(100).fill(0), set = (x, y, v) => { if (x >= 0 && x < 5 && y >= 0 && y < 10) g[y * 10 + 4 - x] = g[y * 10 + 5 + x] = v; }; let w = int(2, 4); const wide = [];
+    for (let y = 2; y < 8; y++) { wide[y] = w; for (let x = 0; x < w; x++) set(x, y, 1); w = Math.max(2, Math.min(5, w + int(-1, 1) + (y < 4 ? int(0, 1) : 0))); }
+    const ey = wide[3] > 2 ? 3 : 4, ex = int(1, Math.max(1, Math.min(wide[ey], wide[ey + 1]) - 2)); set(ex, ey, 0); if (r() < .4) set(ex, ey + 1, 0); const my = ey + int(2, 3); if (r() < .8) { set(0, my, 0); if (r() < .5 && wide[my] > 2) set(1, my, 0); }
+    const hx = int(0, wide[2] - 1); if (r() < .85) { set(hx, 1, 1); set(Math.min(4, hx + int(0, 1)), 0, 1); if (r() < .3) set(hx, 0, 1); } const lx = int(0, wide[7] - 1); set(lx, 8, 1); set(lx, 9, 1); if (r() < .6) set(lx + 1, 9, 1); if (r() < .4 && lx > 1) { set(0, 8, 1); if (r() < .5) set(0, 9, 1); }
+    if (r() < .6) { const ay = int(4, 6); for (let x = wide[ay]; x < 5; x++) set(x, ay, 1); if (r() < .6) set(4, ay + pick([-1, 1]), 1); }
+    return { g, n: `${pick(['Zub', 'Mo', 'Pip', 'Gloop', 'Bix', 'Fuzz', 'Wim', 'Tock', 'Nib', 'Ooz', 'Dot', 'Krill', 'Bop', 'Yim'])}${pick(['bo', 'ble', 'zy', 'kin', 'a', 'o', 'ster', 'let', 'wick', 'ert'])} the ${pick(['monster', 'alien', 'robot', 'bug', 'goblin', 'space crab'])}` };
+  }
+  const HUNG = tools(seeded('pictures')).shuf(ART.map((_, i) => i));
+  const picture = {
+    name: 'Hidden Picture', topic: 'Nonogram', how: 'The numbers give the runs of filled squares in each row and column, in order. Fill them in to find the picture.', color: '#c4b2ff', art: '▚',
+    make(r, lv, date) {
+      const { pick, shuf } = tools(r), d = date ? DAY(date) : 0, a = date ? d % 2 ? ART[HUNG[wrap(d >> 1, ART.length)]] : null : r() < .4 ? pick(ART) : null; let p = a || creature(r), g = p.g.slice();
+      if (r() < .5) g = g.map((_, i) => g[(i / 10 | 0) * 10 + 9 - i % 10]);
+      const keys = LINES.map(l => clue(lineOf(g, l)).join()), given = []; for (let k = work(keys, given); k.includes(-1); k = work(keys, given)) { const i = pick(shuf(k.map((v, i) => i).filter(i => k[i] < 0))); given.push([i, g[i]]); }
+      return { g, n: p.n, keys, given, tint: pick(['#ff4f5e', '#2b7de0', '#0b8f4d', '#e06a00', '#7a4be0', '#d6338a']) };
+    },
+    mount(el, z, ui) {
+      const st = Array(100).fill(0), lock = new Set(z.given.map(([i, v]) => { st[i] = v ? 1 : 2; return i; })); let mark = false, val = 0, over = false; const K2 = z.keys.map(k => k.split(',')), nums = k => K2[k].map(x => `<b>${x}</b>`).join('');
+      h(el, `<div class="px"><i></i>${T10.map(x => `<i class="t" data-l="${10 + x}">${nums(10 + x)}</i>`).join('')}${T10.map(y => `<i class="s" data-l="${y}">${nums(y)}</i>` + T10.map(x => `<button data-i="${y * 10 + x}"></button>`).join('')).join('')}</div><p class="left"></p><div class="seg"><button data-m="0" aria-pressed="true">Fill</button><button data-m="1" aria-pressed="false">Cross out</button></div>`);
+      const cells = [...el.querySelectorAll('[data-i]')], heads = [...el.querySelectorAll('[data-l]')], right = k => clue(lineOf(st, LINES[k])).join() === z.keys[k];
+      const draw = () => { cells.forEach((b, i) => { b.className = (st[i] === 1 ? 'on' : st[i] ? 'no' : '') + (i % 10 === 4 ? ' r' : '') + ((i / 10 | 0) === 4 ? ' b' : '') + (lock.has(i) ? ' fix' : ''); b.setAttribute('aria-label', `Row ${(i / 10 | 0) + 1}, column ${i % 10 + 1}${st[i] === 1 ? ', filled' : st[i] ? ', crossed out' : ''}`); }); let ok = 0; heads.forEach(b => { const y = right(+b.dataset.l); ok += y; b.classList.toggle('ok', y); }); el.querySelector('.left').textContent = over ? '' : `${ok} of 20 lines match`; if (!over && ok === 20) { over = true; draw(); el.querySelector('.seg').remove(); const g = el.querySelector('.px'); g.classList.add('won'); g.style.setProperty('--t', z.tint); ui.done(`it’s ${z.n}`); } };
+      const put = i => { if (!lock.has(i) && (val || st[i])) st[i] = val; }, begin = i => { const t = mark ? 2 : 1; val = st[i] === t ? 0 : t; put(i); draw(); };
+      drag(el.querySelector('.px'), i => { if (!over) begin(i); }, i => { if (!over) { put(i); draw(); } }, () => {});
+      el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), m = e.target.closest('[data-m]'); if (b && !e.detail && !over) begin(+b.dataset.i); if (m) { mark = m.dataset.m === '1'; el.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === m)); } });
+      draw(); if (z.given.length) ui.say(this.how + ' A few squares are given.');
+      return { hint() { if (over) return; const bad = st.map((v, i) => i).filter(i => st[i] === 1 && !z.g[i] || st[i] === 2 && z.g[i]); if (bad.length) { bad.forEach(i => st[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'square' : 'squares'}.`); return draw(); } const left = l => l.filter(c => z.g[c] && st[c] !== 1).length, k = LINES.map((l, i) => i).filter(i => left(LINES[i])).sort((a, b) => left(LINES[b]) - left(LINES[a]))[0]; LINES[k].forEach(c => { st[c] = z.g[c] ? 1 : 2; lock.add(c); }); ui.say(`Filled in ${k < 10 ? `row ${k + 1}` : `column ${k - 9}`}.`); draw(); }, solve() { z.g.forEach((v, i) => st[i] = v); draw(); } };
+    }
+  };
+
+  root.Puzzles = { list: { guess, ricochet, crowns, hunt, crossword, picture, sudoku, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
 })(typeof window === 'undefined' ? globalThis : window);

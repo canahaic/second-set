@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Second Set</title>
-<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus ten daily puzzles with an archive: letters around a square chained into words, crossword, word path, color link, number cross, word groups, letter swap, logic deduction, famous quote cryptogram and color gradient grid. Every question is generated on the spot and difficulty adapts to the player. Black background with large rounded color panels and circles. Also called brain games, a mental workout or a daily puzzle trainer.">
+<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus fifteen daily puzzles with an archive: five-letter word guessing, a seven-letter word hunt, crown placement logic, mini sudoku, nonogram pictures, letters around a square chained into words, crossword, word path, color link, number cross, word groups, letter swap, logic deduction, famous quote cryptogram and color gradient grid. Every question is generated on the spot and difficulty adapts to the player. Black background with large rounded color panels and circles. Also called brain games, a mental workout or a daily puzzle trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-full.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
 <style>
 :root,:root[data-theme]{color-scheme:dark;--bg:#0a0a0a;--ink:#fff;--soft:#b4b4b8;--card:#1c1c1f;--k:#0a0a0a;--c:#2b9dff}
@@ -86,15 +87,21 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .wf{display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);gap:6px;max-width:380px;margin:8px auto}.wf button{aspect-ratio:1;border-radius:12px;background:#fff;font-weight:800;font-size:26px;padding:0}.wf .ok{background:#0b8f4d;color:#fff}.wf .near{background:#ffe14d}.wf .cur{box-shadow:0 0 0 4px #0a0a0a}
 .cg{display:flex;flex-wrap:wrap;gap:12px 14px;justify-content:center;margin:12px 0}.cg span{display:inline-flex}.cg i{font-style:normal;font-weight:700;font-size:20px;padding-top:6px}.cg button{width:23px;min-height:54px;padding:0;display:flex;flex-direction:column;align-items:center;border-radius:6px}.cg b{display:block;width:21px;height:32px;line-height:32px;font-size:19px;border-radius:5px 5px 0 0;background:#fff;border-bottom:3px solid #0a0a0a}.cg small{font-size:14px;line-height:20px}.cg .same b{background:#ffb8f0}.cg .cur b{background:#0a0a0a;color:#fff}.cg .given b{text-decoration:underline}.cg button{scroll-margin:20px 0 200px}.cg~.kb{position:sticky;bottom:0;background:var(--c);padding:8px 0 10px;margin-bottom:0}.by{font-weight:700}.kb .used{opacity:.4}
 .rc{position:relative;width:min(100%,400px);aspect-ratio:1;margin:4px auto 12px}.rc svg{position:absolute;inset:0;width:100%;height:100%}.rc button{position:absolute;translate:-50% -50%;width:48px;height:48px;padding:0;border-radius:50%;font-weight:800;font-size:26px}.rc+.btns{gap:8px}.rc+.btns .go{padding:12px 18px}.rc .used{opacity:.55}.rc .cur{background:#0a0a0a;color:#fff}
+.seg{display:inline-flex;background:#0002;border-radius:99px;padding:4px;margin:4px auto}.seg button{border-radius:99px;padding:8px 18px;font-weight:700}.seg [aria-pressed=true]{background:#0a0a0a;color:#fff}
+.hq{display:grid;gap:10px;margin:8px auto;max-width:262px}.hq>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.hq i{font-style:normal;font-weight:800;font-size:26px;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#fff6}.hq .on{background:#fff}.hq .s1{background:#0a0a0a;color:#fff}.hq .s2{background:#ffe14d}.hq .s3{background:#0b8f4d;color:#fff}.hq.four{grid-template-columns:1fr 1fr;gap:12px;max-width:400px}.hq.four>div{gap:3px}.hq.four i{aspect-ratio:auto;height:21px;font-size:15px;border-radius:6px}.hq .won{opacity:.55}.hq~.kb{position:sticky;bottom:0;background:var(--c);padding:6px 0 8px;margin:0 auto}.kb .ent{flex:1.7;max-width:80px;font-size:15px}#pb .hq~.left{margin:4px 0}
+.hb{position:relative;width:min(100%,310px);aspect-ratio:1;margin:0 auto 10px}.hb button{position:absolute;left:50%;top:50%;translate:-50% -50%;width:31%;aspect-ratio:1;border-radius:50%;background:#fff;font-weight:800;font-size:30px;padding:0;user-select:none}.hb .mid{background:#0a0a0a;color:#fff}.hb button:active{scale:.94}.hb+.btns{gap:8px}.hb+.btns .go{padding:12px 18px}.trace u{text-decoration-thickness:4px;text-underline-offset:5px}.meter{height:12px;border-radius:6px;background:#0002;overflow:hidden;max-width:400px;margin:18px auto 0}.meter i{display:block;height:100%;background:#0a0a0a;border-radius:6px;transition:width .2s}
+.qn{display:grid;width:min(100%,calc(var(--w)*56px));margin:8px auto;border:4px solid #0a0a0a;border-radius:14px;overflow:hidden}.qn button{aspect-ratio:1;min-height:0;padding:0;font-size:20px;font-weight:700;display:grid;place-items:center;color:#0a0a0a;user-select:none}.qn svg{width:66%}.qn .bad svg{fill:#c4001d}.qn .bad{outline:3px solid #c4001d;outline-offset:-5px}.qn .fix{text-decoration:underline}
+.sd{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,400px);margin:8px auto;border:4px solid #0a0a0a;border-radius:16px;overflow:hidden;background:#0a0a0a;gap:1px}.sd button{aspect-ratio:1;min-height:0;padding:0;background:#fff;font-size:26px;font-weight:600;display:grid;place-items:center}.sd button:nth-child(6n+3){border-right:3px solid #0a0a0a}.sd button:nth-child(n+7):nth-child(-n+12),.sd button:nth-child(n+19):nth-child(-n+24){border-bottom:3px solid #0a0a0a}.sd .given{font-weight:800;background:#e7e7ec}.sd .in{background:#dceeff}.sd .same{background:#ffe58a}.sd .cur{background:#0a0a0a!important;color:#fff}.sd .bad{color:#c4001d;text-decoration:underline}.sd .cur.bad{color:#ff8b98}.sd small{display:grid;grid-template-columns:repeat(3,1fr);width:86%;font-size:13px;line-height:1.3}.sd small span{min-height:1.3em}.sd~.tray{gap:6px;flex-wrap:nowrap}.sd~.tray button{flex:1;min-width:0;max-width:60px;padding:0}
+.px{display:grid;grid-template-columns:auto repeat(10,minmax(0,1fr));width:min(100%,470px);margin:4px auto 8px;gap:1px}.px i{font-style:normal;font-weight:700;font-size:15px;line-height:1.15;display:flex;gap:5px;justify-content:flex-end;align-items:center;padding:0 6px 0 0}.px .t{flex-direction:column;gap:0;padding:0 0 4px}.px .ok{opacity:.35}.px button{aspect-ratio:1;min-height:0;padding:0;background:#fff;border-radius:3px;position:relative}.px .on{background:#0a0a0a}.px .no::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#77777c}.px .r{box-shadow:1.5px 0 #0a0a0a}.px .b{box-shadow:0 1.5px #0a0a0a}.px .r.b{box-shadow:1.5px 0 #0a0a0a,0 1.5px #0a0a0a}.px.won{gap:0}.px.won button{border-radius:0;box-shadow:0 0 0 .6px #fff}.px.won .on{background:var(--t);box-shadow:0 0 0 .6px var(--t);z-index:1}.px.won .no::after{content:none}.px.won i{visibility:hidden}
 .cd{display:grid;gap:0;width:min(100%,calc(var(--w)*70px));margin:12px auto;border-radius:18px;overflow:hidden}.cd button{aspect-ratio:1;min-height:0;padding:0;border-radius:0;position:relative}.cd .pin::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:50%;background:#0a0a0a}.cd .cur{z-index:1;box-shadow:inset 0 0 0 4px #0a0a0a,inset 0 0 0 7px #fff}
 .al{display:grid;grid-template-columns:18px repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}.al i{font-style:normal;font-weight:700;align-self:center}.al button{background:#fff;border-radius:12px;padding:8px 5px;min-height:92px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}.al small{font-size:13px}.al em{font-style:normal;font-weight:800;font-size:13px}.al q{quotes:none;font-size:13px;line-height:1.2}.al .bad{background:#c4213a;color:#fff}.al .fine{background:#0b7a45;color:#fff}.al .used q{opacity:.45}.al .cur{box-shadow:0 0 0 4px #0a0a0a}.act{align-items:center;min-height:64px;margin-top:8px}.act p{width:100%}.act.off button{display:none}
 @media(max-width:640px){.sheet{padding:18px}.sheet table{font-size:14px}.sheet td,.sheet th{padding:6px 2px}.al q{font-size:11.5px}.al{gap:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main id="home">
-  <header><div class="logo"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#2b9dff"/><circle cx="27" cy="17" r="8" fill="#ffc928"/><circle cx="17" cy="29" r="7" fill="#ff7fab"/></svg>Second Set</div>
+  <header><div class="logo"><svg viewBox="15 15 71 71" aria-hidden="true"><circle cx="73" cy="32" r="11" fill="#ffc928"/><circle cx="72" cy="71" r="9" fill="#ff7fab"/><circle cx="45" cy="51" r="28" fill="#2b9dff"/><ellipse cx="36" cy="46" rx="3.6" ry="5" fill="#0a0a0a"/><path d="M49.5 46.5a5.5 4.5 0 0 1 10 0M33.5 58.5a13 13 0 0 0 23 0" fill="none" stroke="#0a0a0a" stroke-width="4.4" stroke-linecap="round"/></svg>Second Set</div>
   <button class="sw" id="relax" role="switch" aria-checked="false">No timer<i></i></button></header>
-  <section class="hero"><div><h1 id="ttl">Today’s set</h1><p id="sub"></p><button class="go" id="start">Start</button></div><div class="bub" id="bub"></div></section>
+  <section class="hero"><div><h1 id="ttl">Today’s set</h1><p id="sub"></p><button class="go" id="start">Start</button> <button class="go lt" id="inst" hidden>Install app</button></div><div class="bub" id="bub"></div></section>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="all"></div>
   <footer><p id="foot">Saved in this browser.</p><p id="live">Looking for live puzzles…</p><p>Word definitions from WordNet 3.1, Princeton University. Live passages, word roots and themed groups from Wikipedia and quotes from Wikiquote, shortened and edited, under CC BY-SA 4.0. Live pronunciations from Datamuse.</p></footer>
@@ -108,15 +115,15 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
   <div class="date"><button id="pp" aria-label="Previous day">‹</button><input type="date" id="pd" aria-label="Puzzle date"><button id="px" aria-label="Next day">›</button><button id="pr">New random</button><button id="ph">Hint</button></div>
   <p id="msg" role="status"></p><div id="pb"></div>
 </div>
-<script src="words.js?v=2026-12-23d"></script>
-<script src="dict.js?v=2026-12-23d"></script>
-<script src="library.js?v=2026-12-23d"></script>
-<script src="live.js?v=2026-12-23d"></script>
-<script src="banks.js?v=2026-12-23d"></script>
-<script src="gen.js?v=2026-12-23d"></script>
-<script src="games.js?v=2026-12-23d"></script>
-<script src="lexicon.js?v=2026-12-23d"></script>
-<script src="puzzles.js?v=2026-12-23d"></script>
+<script src="words.js?v=2026-12-23f"></script>
+<script src="dict.js?v=2026-12-23f"></script>
+<script src="library.js?v=2026-12-23f"></script>
+<script src="live.js?v=2026-12-23f"></script>
+<script src="banks.js?v=2026-12-23f"></script>
+<script src="gen.js?v=2026-12-23f"></script>
+<script src="games.js?v=2026-12-23f"></script>
+<script src="lexicon.js?v=2026-12-23f"></script>
+<script src="puzzles.js?v=2026-12-23f"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -235,23 +242,31 @@ function openPz(id,date){const L=Puzzles.list[id],rnd=!date,seed=rnd?String(Math
   P={id,date,secs:0,miss:0,over:false};$('home').hidden=true;$('pz').hidden=false;$('pz').scrollTop=0;$('pz').style.setProperty('--c',L.color);$('pn').textContent=L.name;$('pd').value=date||'';$('pd').max=today();$('px').disabled=rnd||date>=today();$('pp').disabled=rnd;$('pt').textContent='0:00';
   $('msg').textContent=date&&S.p[id]?.[date]?'You solved this one in '+mmss(S.p[id][date])+'.':L.how;$('ph').hidden=false;const el=document.createElement('div');$('pb').replaceChildren(el);const me=P;
   const end=t=>{me.over=true;$('ph').hidden=true;$('msg').textContent=t;const b=document.createElement('div');b.className='btns';b.style.marginTop='16px';b.innerHTML='<button class="go" data-r>Play another</button><button class="go ln" data-h>All puzzles</button>';b.querySelector('[data-r]').onclick=()=>openPz(id);b.querySelector('[data-h]').onclick=closePz;$('pb').append(b)};
-  P.api=L.mount(el,L.make(Puzzles.seeded(id+seed),lv,date),{say:t=>$('msg').textContent=t,miss:()=>me.miss++,keys:(box,fn)=>{me.key=fn;box.className='kb';box.innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm⌫'].map(r=>`<div>${[...r].map(c=>`<button data-key="${c}" aria-label="${c==='⌫'?'Delete':c}">${c.toUpperCase()}</button>`).join('')}</div>`).join('');box.onclick=e=>{const b=e.target.closest('[data-key]');if(b&&!me.over)fn(b.dataset.key)}},
-    done:x=>{if(me.over)return;if(date){(S.p[id]=S.p[id]||{})[date]=S.p[id][date]?Math.min(S.p[id][date],me.secs||1):me.secs||1;save()}end(`Solved in ${mmss(me.secs)}${x?', '+x:''}.`)},lost:()=>end('Out of tries. The answer is shown.')})}
+  P.api=L.mount(el,L.make(Puzzles.seeded(id+seed),lv,date),{time:()=>me.secs,say:t=>$('msg').textContent=t,miss:()=>me.miss++,keys:(box,fn)=>{me.key=fn;box.className='kb';box.innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm⌫'].map(r=>`<div>${[...r].map(c=>`<button data-key="${c}" aria-label="${c==='⌫'?'Delete':c}">${c.toUpperCase()}</button>`).join('')}</div>`).join('');box.onclick=e=>{const b=e.target.closest('[data-key]');if(b&&!me.over)fn(b.dataset.key)}},
+    done:x=>{if(me.over)return;if(date){(S.p[id]=S.p[id]||{})[date]=S.p[id][date]?Math.min(S.p[id][date],me.secs||1):me.secs||1;save()}end(`Solved in ${mmss(me.secs)}${x?', '+x:''}.`)},lost:()=>end('Out of tries. The answer is shown.')});if(P.api.secs)$('pt').textContent=mmss(P.secs=P.api.secs)}
 function closePz(){P=null;$('pz').hidden=true;$('home').hidden=false;home()}
 setInterval(()=>{if(P&&!P.over&&!document.hidden){P.secs++;$('pt').textContent=mmss(P.secs)}},1000);
 $('pq').onclick=closePz;$('pr').onclick=()=>openPz(P.id);$('ph').onclick=()=>{if(!P.over)P.api.hint()};$('pp').onclick=()=>openPz(P.id,shift(P.date,-1));$('px').onclick=()=>openPz(P.id,shift(P.date,1));$('pd').onchange=e=>{const v=e.target.value;if(v&&v<=today())openPz(P.id,v)};
-addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.target.id==='pd')return;if(e.key==='Escape')return closePz();if(e.key==='Enter'&&P.api.enter&&(e.target.tagName!=='BUTTON'||e.target.closest('.rc'))){e.preventDefault();return P.api.enter()}if(P.key){if(/^[a-z]$/i.test(e.key)){e.preventDefault();P.key(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();P.key('⌫')}}});
+addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.target.id==='pd')return;if(e.key==='Escape')return closePz();if(e.key==='Enter'&&P.api.enter&&(e.target.tagName!=='BUTTON'||e.target.closest('.rc,.hb,.kb'))){e.preventDefault();return P.api.enter()}if(P.api.press&&P.api.press(e.key)){e.preventDefault();return}if(P.key){if(/^[a-z]$/i.test(e.key)){e.preventDefault();P.key(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();P.key('⌫')}}});
 /* Live text from Wikipedia, where this page is allowed to reach it */
 Live.onchange=()=>{$('live').textContent=Live.state.on?`Live puzzles are on. ${Live.count().toLocaleString('en-US')} extra items saved so far, and more arrive as you play.`:Live.count()>50?`Offline: using ${Live.count().toLocaleString('en-US')} saved items and the built-in library.`:'Live puzzles are not available here, so games use the built-in library.'};
 Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-23d';let newer='',asked=0;
+const BUILD='2026-12-23f';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});setInterval(moveOn,5000);
+/* Install as an app: Chrome offers this event when the page qualifies */
+let offer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{offer=null;$('inst').hidden=true});
+$('inst').onclick=async()=>{const o=offer;if(!o)return;offer=null;$('inst').hidden=true;o.prompt();try{await o.userChoice}catch(e){}};
+if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.controller?.postMessage('save')).catch(()=>{});
+/* The phone's back button leaves a game or puzzle instead of closing the app */
+new MutationObserver(()=>{try{const away=$('home').hidden;if(away&&!history.state?.away)history.pushState({away:1},'');else if(!away&&history.state?.away)history.back()}catch(e){}}).observe($('home'),{attributes:true,attributeFilter:['hidden']});
+addEventListener('popstate',()=>{if($('home').hidden&&!history.state?.away){if(P)closePz();else close()}});
+try{if(history.state?.away)history.replaceState(null,'')}catch(e){}
 home();
 }</script>
 </body></html>
