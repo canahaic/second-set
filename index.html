@@ -107,14 +107,14 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
   <div class="date"><button id="pp" aria-label="Previous day">‹</button><input type="date" id="pd" aria-label="Puzzle date"><button id="px" aria-label="Next day">›</button><button id="pr">New random</button><button id="ph">Hint</button></div>
   <p id="msg" role="status"></p><div id="pb"></div>
 </div>
-<script src="words.js"></script>
-<script src="dict.js"></script>
-<script src="library.js"></script>
-<script src="live.js"></script>
-<script src="banks.js"></script>
-<script src="gen.js"></script>
-<script src="games.js"></script>
-<script src="puzzles.js"></script>
+<script src="words.js?v=2026-12-23c"></script>
+<script src="dict.js?v=2026-12-23c"></script>
+<script src="library.js?v=2026-12-23c"></script>
+<script src="live.js?v=2026-12-23c"></script>
+<script src="banks.js?v=2026-12-23c"></script>
+<script src="gen.js?v=2026-12-23c"></script>
+<script src="games.js?v=2026-12-23c"></script>
+<script src="puzzles.js?v=2026-12-23c"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -242,6 +242,14 @@ addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.
 /* Live text from Wikipedia, where this page is allowed to reach it */
 Live.onchange=()=>{$('live').textContent=Live.state.on?`Live puzzles are on. ${Live.count().toLocaleString('en-US')} extra items saved so far, and more arrive as you play.`:Live.count()>50?`Offline: using ${Live.count().toLocaleString('en-US')} saved items and the built-in library.`:'Live puzzles are not available here, so games use the built-in library.'};
 Live.start();
+
+/* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
+   For each new release, change the date in BUILD and in the script addresses above. */
+const BUILD='2026-12-23c';let newer='',asked=0;
+const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
+async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
+if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+checkBuild();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});setInterval(moveOn,5000);
 home();
 }</script>
 </body></html>
