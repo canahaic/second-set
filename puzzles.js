@@ -1,4 +1,4 @@
-// Seven longer puzzles. make(rng, level) builds one from a seed, so a date always gives the same puzzle.
+// Nine longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
 // mount(el, puzzle, ui) draws it. ui.done() ends it, ui.say(text) shows a message, ui.miss() counts a mistake.
 (function (root) {
   const K = root.Gen.kit, Lex = root.Lex, cap = K.cap;
@@ -128,9 +128,9 @@
   const groups = {
     name: 'Four Groups', topic: 'Like Connections', how: 'Sort sixteen words into four groups of four. Four mistakes end the game.', color: '#5ad1e6', art: '4×4',
     make(r, lv) {
-      const { pick, some, shuf } = tools(r), plain = K.CATS.filter(c => c.m.length > 4), easy = plain.filter(c => !/^(Things|Ways|Synonyms|Palin|Homes)/.test(c.n)), sly = plain.filter(c => /^(Things|Ways|Synonyms|Palin|Homes)/.test(c.n)), pair = K.PAIR.filter(c => c.m.length > 4);
+      const { pick, some, shuf } = tools(r), plain = K.CATS.filter(c => c.m.length > 4), easy = plain.filter(c => !K.LOOSE.test(c.n)), sly = plain.filter(c => K.LOOSE.test(c.n)), pair = K.PAIR.filter(c => c.m.length > 4);
       for (;;) {
-        const g = lv < 3 ? [...some(easy, 2), pick(sly), pick(pair)] : lv < 5 ? [pick(easy), ...some(sly, 2), pick(pair)] : [pick(easy), pick(sly), ...some(pair, 2)]; if (new Set(g).size < 4) continue;
+        const g = lv < 3 ? [...some(easy, 2), pick(sly), pick(pair)] : lv < 5 ? [pick(easy), ...some(sly, 2), pick(pair)] : [pick(easy), pick(sly), ...some(pair, 2)]; if (new Set(g).size < 4 || g.some((a, i) => g.some((b, k) => k > i && a.m && b.m && K.near(a, b)))) continue;
         const out = g.map(c => ({ n: c.n, w: some(c.m.filter(x => !g.some(o => o !== c && o.m.includes(x)) && !(c.w && c.w === x)), 4) })); if (out.some(o => o.w.length < 4) || new Set(out.flatMap(o => o.w)).size < 16) continue;
         return { g: out, tiles: shuf(out.flatMap((o, k) => o.w.map(w => ({ w, k })))) };
       }
@@ -207,5 +207,59 @@
     }
   };
 
-  root.Puzzles = { list: { crossword, bent, lines, cross, groups, hatch, alibi }, seeded, HOLD, calc };
+  /* ---------- Cryptogram ---------- */
+  const QUOTES = root.Banks.QUOTES.trim().split('\n').map(l => l.split('|')), AZ = [...'abcdefghijklmnopqrstuvwxyz'];
+  const ORDER = tools(seeded('quotes')).shuf(QUOTES.map((_, i) => i)); // fixed order, so a daily quote returns only after all the others
+  const unseen = pick => { let u = []; try { u = JSON.parse(localStorage.getItem('ss.quotes') || '[]'); } catch (e) {} let a = ORDER.filter(i => !u.includes(i)); if (!a.length) { a = ORDER; u = []; } const i = pick(a); try { localStorage.setItem('ss.quotes', JSON.stringify([...u, i])); } catch (e) {} return i; };
+  // Extra games draw on quotes fetched from Wikiquote, skipping any already played
+  function newQuote() { let u = []; try { u = JSON.parse(localStorage.getItem('ss.quoted') || '[]'); } catch (e) {} for (let i = 0; i < 40; i++) { const q = root.Live.deal('quote'); if (!q) return null; if (u.includes(q[0].slice(0, 24))) continue; try { localStorage.setItem('ss.quoted', JSON.stringify([...u, q[0].slice(0, 24)].slice(-1500))); } catch (e) {} return q; } return null; }
+  const crypt = {
+    name: 'Cryptogram', topic: 'Famous quotes', how: 'Every letter stands for another letter throughout. Crack the code to read the quote.', color: '#d7e04a', art: 'X=E',
+    make(r, lv, date) {
+      const { pick, shuf } = tools(r), [y, m, d] = (date || '1970-1-1').split('-').map(Number), n = QUOTES.length, [text, by] = !date && root.Live && Math.random() < .85 && newQuote() || QUOTES[date ? ORDER[(Math.round(Date.UTC(y, m - 1, d) / 864e5) % n + n) % n] : unseen(pick)];
+      let c; do c = shuf(AZ); while (c.some((x, i) => x === AZ[i])); const key = Object.fromEntries(AZ.map((x, i) => [x, c[i]])), used = [...new Set(text.toLowerCase().match(/[a-z]/g))];
+      return { text, by, key, given: shuf(used).slice(0, lv < 3 ? 4 : lv < 5 ? 2 : 0), showBy: lv < 5 };
+    },
+    mount(el, z, ui) {
+      const flat = [...z.text.toLowerCase()].filter(x => /[a-z]/.test(x)), code = flat.map(x => z.key[x]), real = Object.fromEntries(AZ.map(x => [z.key[x], x])), g = {}, lock = new Set(z.given.map(x => z.key[x])); lock.forEach(c => g[c] = real[c]);
+      let k = code.findIndex(c => !g[c]), n = 0, over = false; const count = code.reduce((o, c) => (o[c] = (o[c] || 0) + 1, o), {});
+      h(el, `<div class="cg">${z.text.split(' ').map(w => `<span>${[...w].map(l => /[a-z]/i.test(l) ? `<button data-i="${n++}"><b></b><small></small></button>` : `<i>${l}</i>`).join('')}</span>`).join('')}</div><p class="by">${z.showBy ? z.by : '&nbsp;'}</p><p class="left"></p><div class="keys"></div>`);
+      const cells = [...el.querySelectorAll('.cg [data-i]')], draw = () => { cells.forEach((b, i) => { const c = code[i]; b.firstChild.textContent = (g[c] || '').toUpperCase(); b.lastChild.textContent = c.toUpperCase(); b.className = (over ? '' : i === k ? 'cur' : c === code[k] ? 'same' : '') + (lock.has(c) ? ' given' : ''); b.setAttribute('aria-label', `Code ${c.toUpperCase()}, ${g[c] ? 'guess ' + g[c].toUpperCase() : 'empty'}`); }); const vals = Object.values(g); el.querySelectorAll('[data-key]').forEach(b => b.classList.toggle('used', vals.includes(b.dataset.key))); el.querySelector('.left').textContent = over ? '' : `${code[k].toUpperCase()} appears ${count[code[k]] === 1 ? 'once' : count[code[k]] + ' times'}`; };
+      const next = () => { for (let s = 1; s <= code.length; s++) { const j = (k + s) % code.length; if (!g[code[j]]) { k = j; cells[k].scrollIntoView({ block: 'nearest' }); return; } } };
+      const test = () => { if (code.every(c => g[c] === real[c])) { over = true; el.querySelector('.by').textContent = z.by; draw(); ui.done(); } else { if (code.every(c => g[c])) ui.say('Every letter is filled, but something is off. Hint clears wrong letters.'); draw(); } };
+      ui.keys(el.querySelector('.keys'), x => { if (over) return; const c = code[k]; if (x === '⌫') { if (!lock.has(c)) delete g[c]; return draw(); } if (lock.has(c)) { next(); return draw(); } const o = Object.keys(g).find(q => g[q] === x); if (o && lock.has(o)) return ui.say(`${x.toUpperCase()} is already placed.`); if (o) delete g[o]; g[c] = x; next(); test(); });
+      el.querySelector('.cg').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !over) { k = +b.dataset.i; draw(); } });
+      draw(); return { hint() { const bad = Object.keys(g).filter(c => g[c] !== real[c]); if (bad.length) { bad.forEach(c => delete g[c]); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'letter' : 'letters'}.`); } else { const c = g[code[k]] ? code.find(c => !g[c]) : code[k]; g[c] = real[c]; lock.add(c); next(); } test(); }, solve() { code.forEach(c => g[c] = real[c]); test(); } };
+    }
+  };
+
+  /* ---------- Color Drift ---------- */
+  // Colors are blended in OKLab, where equal steps look equally far apart
+  const rgb = ([L, a, b]) => { const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055); };
+  const drift = {
+    name: 'Color Drift', topic: 'Color gradient', how: 'Swap tiles until the colors blend smoothly in every direction. Dotted tiles are already in place.', color: '#dfe2e6', art: '▦',
+    make(r, lv) {
+      const { shuf } = tools(r), [W, H] = lv < 3 ? [4, 5] : lv < 5 ? [5, 6] : [6, 7], gap = lv < 3 ? .055 : lv < 5 ? .042 : .034, N = W * H;
+      for (;;) {
+        const h0 = r() * 6.283, way = r() < .5 ? 1 : -1, C = [0, 1, 3, 2].map(i => { const t = h0 + way * i * (.7 + r() * .9), c = .06 + r() * .13; return [.42 + r() * .5, c * Math.cos(t), c * Math.sin(t)]; });
+        const lab = Array.from({ length: N }, (_, i) => { const x = i % W / (W - 1), y = (i / W | 0) / (H - 1); return [0, 1, 2].map(k => (C[0][k] * (1 - x) + C[1][k] * x) * (1 - y) + (C[2][k] * (1 - x) + C[3][k] * x) * y); });
+        const px = lab.map(rgb); if (px.some(p => p.some(v => v < 0 || v > 1)) || lab.some((a, i) => lab.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < gap))) continue;
+        const corner = [0, W - 1, N - W, N - 1], rest = [...Array(N).keys()].filter(i => !corner.includes(i)), pins = [...corner, ...shuf(rest).slice(0, lv < 5 ? 3 : 1)], free = rest.filter(i => !pins.includes(i));
+        let now; do { const s = shuf(free); now = [...Array(N).keys()]; free.forEach((i, k) => now[i] = s[k]); } while (free.filter(i => now[i] === i).length > 2);
+        return { W, H, col: px.map(p => `rgb(${p.map(v => Math.round(v * 255)).join(',')})`), pins, now };
+      }
+    },
+    mount(el, z, ui) {
+      const now = z.now.slice(), pin = new Set(z.pins); let sel = -1, moves = 0, from = -1, to = -1, over = false;
+      h(el, `<div class="cd" style="grid-template-columns:repeat(${z.W},1fr);--w:${z.W}">${now.map((_, i) => `<button data-i="${i}" aria-label="Row ${(i / z.W | 0) + 1}, column ${i % z.W + 1}"></button>`).join('')}</div><p class="left"></p>`);
+      const cells = [...el.querySelectorAll('[data-i]')], draw = () => { cells.forEach((b, i) => { b.style.background = z.col[now[i]]; b.className = (pin.has(i) && !over ? 'pin' : '') + (sel === i ? ' cur' : ''); }); el.querySelector('.left').textContent = `${moves} ${moves === 1 ? 'swap' : 'swaps'} made`; };
+      const swap = (i, j) => { [now[i], now[j]] = [now[j], now[i]]; moves++; sel = -1; if (now.every((c, k) => c === k)) { over = true; draw(); ui.done(`in ${moves} ${moves === 1 ? 'swap' : 'swaps'}`); } else draw(); };
+      const act = i => { if (over) return; if (pin.has(i)) return ui.say('That tile is already in place.'); if (sel < 0) sel = i; else if (sel === i) sel = -1; else return swap(sel, i); draw(); };
+      drag(el.querySelector('.cd'), i => { from = to = i; }, i => { to = i; }, () => { if (from === to) act(from); else if (!over && !pin.has(from) && !pin.has(to)) swap(from, to); });
+      el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !e.detail) act(+b.dataset.i); }); // keyboard
+      draw(); return { hint() { if (over) return; const i = now.findIndex((c, k) => c !== k); pin.add(i); swap(i, now.indexOf(i)); if (!over) ui.say('One tile is now locked in place.'); }, solve() { now.forEach((_, i) => now[i] = i); over = true; draw(); ui.done(); } };
+    }
+  };
+
+  root.Puzzles = { list: { crossword, bent, lines, cross, groups, hatch, alibi, crypt, drift }, seeded, HOLD, calc };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -30,6 +30,7 @@
   /* ---------- Puzzles made from real sentences ---------- */
   const Live = root.Live, Lex = root.Lex || { words: '', opposites: '', sentences: '' }, STOCK = Lex.sentences.split('\n').filter(Boolean);
   // word ; wrong forms (first one is used in Red Pen) ; note ; level ; words that must come just before it
+  const EXTRA = root.Banks.LOOK.split('|').flatMap(g => { const w = g.split(' '); return w.map(x => `${x};${w.filter(y => y !== x)};"${w.map(y => y[0].toUpperCase() + y.slice(1)).join('" and "')}" are easy to mix up. Only "${x}" makes sense here.;3`); });
   const USAGE = `its;it's,its';"Its" shows ownership; "it's" means "it is".;1
 their;there,they're;"Their" shows ownership; "there" is a place.;1
 than;then,that;Comparisons use "than"; "then" is about time.;1
@@ -74,8 +75,8 @@ born;borne,barn;"Borne" means carried.;6
 site;sight,cite;A "site" is a place.;4
 seen;scene,seem;A "scene" is a place or part of a play.;3
 council;counsel,consul;A "council" is a group; "counsel" is advice.;6
-won;one,wan;"Won" is the past of "win".;2`.split('\n').map(l => { const m = l.match(/^([^;]+);([^;]+);(.*?);(\d)(?:;(.*))?$/); return { w: m[1], bad: m[2].split(','), note: m[3], t: +m[4], pre: m[5] ? new RegExp('^(' + m[5] + ')$', 'i') : null }; });
-  const byUse = Object.fromEntries(USAGE.map(u => [u.w, u]));
+won;one,wan;"Won" is the past of "win".;2`.split('\n').concat(EXTRA).map(l => { const m = l.match(/^([^;]+);([^;]+);(.*?);(\d)(?:;(.*))?$/); return { w: m[1], bad: m[2].split(','), note: m[3], t: +m[4], pre: m[5] ? new RegExp('^(' + m[5] + ')$', 'i') : null }; });
+  const byUse = {}; for (const u of USAGE) byUse[u.w] = byUse[u.w] || u; // hand-written notes win
   const bare = t => t.replace(/^[^A-Za-z]+|[^A-Za-z']+$/g, '').replace(/'s$/, "'s");
   const AN = { w: 'an', bad: ['a'], note: 'Use "an" before a vowel sound.', t: 2 }, A = { w: 'a', bad: ['an'], note: 'Use "a" before a consonant sound.', t: 2 };
   // Places in a sentence where a known mix-up could be planted
