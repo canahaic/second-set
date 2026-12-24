@@ -68,5 +68,5 @@
     isle: F('#7db8e8', 'M2 18H22V21H2Z') + F(TAN, 'M4 18Q12 10 20 18Z') + F(GREEN, 'M12 13L6 8L11 8L9 3L14 6L19 4L16 8L20 11Z'), row: S(TAN, 'M5 20L16 7', 2.800) + F(TAN, 'M14 9L16 2L22 3L20 9L16 11Z'), cap: F('#f3e3ba', 'M5 21L7 9H17L19 21Z') + S('#f3e3ba', 'M9 8Q9 3 12 3T15 8', 2.400)
   };
   const ICON = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', new: 'M4 4v6h6M4.500 10A8 8 0 1 1 4 14', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3Z' };
-  root.CargoArt = { tool: (k, t) => `<button class="tl" data-a="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${t}</button>`, C, Y, K, A, I, L, F, S, svg: (n, c = '') => `<svg class="${c}" viewBox="0 0 64 72" aria-hidden="true">${A[n]}</svg>`, icon: k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>` };
+  root.CargoArt = { tool: (k, t) => `<button class="tl" data-a="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${t}</button>`, C, Y, K, A, I, L, F, S, svg: (n, c = '') => `<svg class="${c}" viewBox="0 0 64 72" aria-hidden="true">${A[n]}${root.Season ? root.Season.hat(n) : ''}</svg>`, icon: k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>` };
 })(typeof window === 'undefined' ? globalThis : window);

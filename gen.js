@@ -92,6 +92,7 @@ won;one,wan;"Won" is the past of "win".;2`.split('\n').concat(EXTRA).map(l => { 
   }
   // Prefer a live sentence, else one from the dictionary
   function sentence(fits) {
+    if (HOL && R() < .5) for (const x of shuf(HOL.say)) if (fits(x)) return { text: x };
     const s = Live && R() < .8 && Live.sentence(fits); if (s) return s;
     for (let k = 0; k < 400 && STOCK.length; k++) { const x = pick(STOCK); if (fits(x)) return { text: x }; }
     return null;
@@ -214,9 +215,18 @@ won;one,wan;"Won" is the past of "win".;2`.split('\n').concat(EXTRA).map(l => { 
         q: [['Which day does the entrance close?', d1, [d2, ...some(DAYS, 5)], 0], ['Who works from home that day?', cap(dept), no.map(cap), 1], ['Who approved the work?', p[0], [p[1], ...some(NAMES, 5)], 2], ['Who takes questions?', p[1], [p[0], ...some(NAMES, 5)], 3], ['How much does the work cost?', `$${n},000`, nums(n, 10).map(x => `$${x},000`), 2], ['Questions are due before which day?', d2, [d1, ...some(DAYS, 5)], 3]] };
     }
   ];
+  // Holiday passages, built from the season's own nouns
+  const YULE = [
+    h => { const p = some(NAMES, 3), t = pick(TOWNS), day = pick(DAYS), n = int(3, 18) * 10, s = h.story, [wh, ...no] = shuf(s.what), [why, ...ny] = shuf(s.why), [pz, ...np] = shuf(s.prize), [tr, ...nt] = shuf(s.treat), th = pick(s.thing);
+      return { s: [`The ${wh} in ${t} was moved to ${day} because of ${why}.`, `${p[0]} spent the extra time hanging ${n} ${th} along the main street.`, `First prize went to ${p[1]} for ${pz}.`, `${p[2]} sold ${tr} by the door and ran out within an hour.`],
+        q: [['What was moved?', 'The ' + wh, no.map(x => 'The ' + x), 0], ['Why was it moved?', cap(why), ny.map(cap), 0], ['Which day was it moved to?', day, some(DAYS, 5), 0], [`How many ${th} went up?`, '' + n, nums(n, 10), 1], [`Who hung the ${th}?`, p[0], [p[1], p[2], ...some(NAMES, 4)], 1], ['What won first prize?', cap(pz), np.map(cap), 2], ['Who won first prize?', p[1], [p[0], p[2], ...some(NAMES, 4)], 2], ['What was sold by the door?', cap(tr), nt.map(cap), 3]] }; },
+    h => { const p = some(NAMES, 3), day = pick(DAYS), n = int(4, 15) * 6, s = h.story, [tr, ...nt] = shuf(s.treat), [ing, ...ni] = shuf(s.ing), y = int(6, 40);
+      return { s: [`${p[0]} has baked ${tr} for the whole street every year for ${y} years.`, `This time ${p[1]} added ${ing} to the recipe, and all ${n} of them were gone by noon.`, `${p[2]} asked for the recipe and got a very polite no.`, `The next batch comes out of the oven on ${day}.`],
+        q: [['What does the baker make?', cap(tr), nt.map(cap), 0], ['Who does the baking every year?', p[0], [p[1], p[2], ...some(NAMES, 4)], 0], ['For how many years has this gone on?', '' + y, nums(y, 3), 0], ['What was added this time?', cap(ing), ni.map(cap), 1], ['How many were gone by noon?', '' + n, nums(n, 6), 1], ['Who asked for the recipe?', p[2], [p[0], p[1], ...some(NAMES, 4)], 2], ['When is the next batch ready?', day, some(DAYS, 5), 3]] }; }
+  ];
   function fact(d) {
-    if (R() < .85) for (let i = 0; i < 6; i++) { const q = article(d); if (q) return q; }
-    const st = pick(STORIES)(), k = d < 4 ? 3 : 4, q = pick(st.q.filter(x => x[3] < k)), text = st.s.slice(0, k).join(' ');
+    if (R() < (HOL ? .35 : .85)) for (let i = 0; i < 6; i++) { const q = article(d); if (q) return q; }
+    const st = HOL && R() < .8 ? pick(YULE)(HOL) : pick(STORIES)(), k = d < 4 ? 3 : 4, q = pick(st.q.filter(x => x[3] < k)), text = st.s.slice(0, k).join(' ');
     return opts(q[1], q[2], { key: 'fact' + text + q[0], prompt: q[0], study: { html: `<p class="story">${text}</p>`, secs: Math.round(text.split(' ').length / (1.8 + d * .32)) + 3, label: 'Read this once' }, why: st.s[q[3]] });
   }
 
@@ -320,7 +330,12 @@ won;one,wan;"Won" is the past of "win".;2`.split('\n').concat(EXTRA).map(l => { 
   const rivals = (a, ok) => { const o = []; for (let i = 0; i < 4000 && o.length < 3; i++) { const x = pick(WORDS); if (x.p === a.p && ok(x) && (a.dict ? !!x.g : x.core) && !clash(x, a) && !o.includes(x)) o.push(x); } return o; };
   const KIND = { v: 'verb', a: 'adjective', n: 'noun' };
   const PAIRS = L(M.OPPOSITES + (Lex.opposites ? '|' + Lex.opposites : '')).map(x => x.split('/').map(w => byWord[w])).filter(p => p[0] && p[1] && p[0].p === p[1].p);
+  function clueWord(d) {
+    const a = pick(HOL.w), k = root.Season, w = [], ok = x => x !== a && !k.near(a.w, x.w) && !w.some(y => y.w === x.w) && !a.m.toLowerCase().includes(x.w) && !x.m.toLowerCase().includes(a.w); for (const x of shuf(HOL.w)) if (w.length < 3 && ok(x)) w.push(x);
+    return opts(cap(a.w), w.map(x => cap(x.w)), { item: a.w, key: 'hol' + a.w + w.map(x => x.w), prompt: 'Which holiday word fits this clue?', body: `<b class="big">${a.m}</b>`, why: `${cap(a.w)}: ${a.m}.` });
+  }
   function exact(d) {
+    if (HOL && R() < .5) return clueWord(d);
     const T = d < 4 ? [1] : d < 7 ? [1, 2] : [2, 3], fits = x => T.includes(x.t) && !hidden.has(x.w), top = Math.max(...T);
     if (R() < .12) { // opposites
       const P = PAIRS.filter(p => p[0].t <= top && p[1].t <= top);
@@ -417,6 +432,9 @@ won;one,wan;"Won" is the past of "win".;2`.split('\n').concat(EXTRA).map(l => { 
     buy: ['Better Buy', 'math', 24, 8, 'Compare pack sizes and prices to find the best deal.', buy],
     ball: ['Ballpark', 'math', 20, 8, 'Estimate the total before the timer runs out.', ball]
   };
-  root.Gen = { hidden, kit: { R, int, pick, shuf, some, L, usd, cap, opts, NAMES, DAYS, THINGS, CREW, TOWNS, STORIES, WORDS, DICT: WORDS.filter(x => x.dict && !/^(imbecile|cretin)$/.test(x.w)), byWord, rivals, clash, hidden, sentence, credit, KIND, PAIRS }, GAMES, SKILLS, face, make: (id, d) => { let q; for (let k = 0; k < 40; k++) { q = GAMES[id][5](Math.max(1, Math.min(10, Math.floor(d)))); if (q && (q.kind !== 'opts' || q.opts.length > 1)) break; } return q; } };
+  // Holiday dress: the everyday nouns in the games become the season's, and go back afterwards
+  let HOL = null; const base = new Map(), swap = (a, b) => { if (!base.has(a)) base.set(a, a.slice()); a.splice(0, a.length, ...(b || base.get(a))); }, old = a => base.get(a) || a;
+  function dress(h) { HOL = h || null; swap(THINGS, h && h.things); swap(CREW, h && h.crew); swap(ITEMS, h && h.items); swap(GOODS, h && h.goods); swap(SHOP, h && h.shop); swap(JOBS, h && h.jobs); swap(NAMES, h && [...old(NAMES), ...h.extra.filter(n => !old(NAMES).includes(n))]); const C = root.Gen.kit.CATS; if (C) swap(C, h && [...old(C), ...h.cats, ...h.cats, ...h.cats, ...h.cats]); }
+  root.Gen = { dress, get hol() { return HOL; }, hidden, kit: { R, int, pick, shuf, some, L, usd, cap, opts, NAMES, DAYS, THINGS, CREW, TOWNS, STORIES, WORDS, DICT: WORDS.filter(x => x.dict && !/^(imbecile|cretin)$/.test(x.w)), byWord, rivals, clash, hidden, sentence, credit, KIND, PAIRS }, GAMES, SKILLS, face, make: (id, d) => { let q; for (let k = 0; k < 40; k++) { q = GAMES[id][5](Math.max(1, Math.min(10, Math.floor(d)))); if (q && (q.kind !== 'opts' || q.opts.length > 1)) break; } return q; } };
   if (typeof module !== 'undefined') module.exports = root.Gen;
 })(typeof window === 'undefined' ? globalThis : window);

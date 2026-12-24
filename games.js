@@ -224,7 +224,7 @@
   const SPELL = lines(B.SPELL);
   function spell(d) {
     const hand = R() < .4; let w, bad, m = '';
-    if (hand) { const x = pick(SPELL); w = x[0]; bad = x[1].split(','); } else do { const x = pick(WORDS); w = x.w; m = x.m; bad = x.t <= (d < 4 ? 1 : d < 7 ? 2 : 3) && w.length > 6 && !hidden.has(w) && !/ll|is(e|ing|ation)$|our/.test(w) ? wreck(w) : []; } while (bad.length < 3);
+    if (hand && !(G.hol && R() < .5)) { const x = pick(SPELL); w = x[0]; bad = x[1].split(','); } else do { const x = pick(G.hol && R() < .5 ? G.hol.spell : WORDS); w = x.w; m = x.m; bad = x.t <= (d < 4 ? 1 : d < 7 ? 2 : 3) && w.length > 6 && !hidden.has(w) && !/ll|is(e|ing|ation)$|our/.test(w) ? wreck(w) : []; } while (bad.length < 3);
     const why = `The right spelling is "${w}".`;
     if (R() < .3) { const ok = some(WORDS.filter(x => x.w.length > 6 && x.t < 3), 3).map(x => cap(x.w)); return opts(cap(bad[0]), ok, { item: w, key: 'spw' + bad[0] + ok, prompt: 'Which word is misspelled?', why }); }
     return opts(cap(w), bad.map(cap), { item: w, key: 'sp' + w + bad, prompt: 'Which spelling is right?', body: m ? story(cap(m) + '.') : '', why });

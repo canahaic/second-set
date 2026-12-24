@@ -30,7 +30,7 @@
   };
   const critter = (k, m = 'ok', t = '') => { const [, b, s, y, back, front] = G[k];
     return c('#6b41301f', 32, 66, 24, 4) + back + p(b, 'M8 64Q5 58 7 44Q10 18 32 18T57 44Q59 58 56 64Q32 69 8 64Z') + (k === 'penguin' ? p('#fff', 'M14 64Q10 34 22 27Q29 25 32 32Q35 25 42 27Q54 34 50 64Q32 68 14 64Z') + p('#f5a13c', 'M28 42Q32 39 36 42L32 46.500Z') : k === 'fox' ? p(y, 'M9 44Q20 40 32 50Q44 40 55 44Q56 58 50 64Q32 68 14 64Q8 58 9 44Z') : k === 'sheep' ? c('#f3dcc6', 32, 41, 17, 14) : c(y, 32, 60, 13, 8)) + two(s, 24, 55, 4.5, 6.5) + front + face(k, m) + (t ? k === 'frog' && t === 'tall' ? `<g transform="translate(0 -9)">${TRAIT[t][1]}</g>` : TRAIT[t][1] : '') + (k === 'bunny' && t === 'tall' ? two('#f0dfcf', 25, 34, 6.5, 14) + two('#fdf6ec', 25, 33, 5.5, 13) + two('#f7bfc2', 25, 34, 2.6, 9) : ''); };
-  const svg = (k, m, t) => `<svg viewBox="0 0 64 70" aria-hidden="true">${critter(k, m, t)}</svg>`, mini = k => `<svg class="mi" viewBox="4 4 56 56" role="img" aria-label="${G[k][0]}">${critter(k)}</svg>`;
+  const svg = (k, m, t) => `<svg viewBox="0 0 64 70" aria-hidden="true">${critter(k, m, t)}${root.Season ? root.Season.scarf() : ''}</svg>`, mini = k => `<svg class="mi" viewBox="4 4 56 56" role="img" aria-label="${G[k][0]}">${critter(k)}</svg>`;
 
   /* ---- places. Coordinates are for a scene 360 wide; x, y is where a guest's feet go ---- */
   const seat = (x, y, ...f) => ({ x, y, f }), pairs = (n, list) => { const a = Array.from({ length: n }, () => []); list.forEach(([i, j]) => { a[i].push(j); a[j].push(i); }); return a; }, none = n => Array(n).fill(-1), sign = (x, y, t, f = '#8a5a44') => `<text x="${x}" y="${y}" font-size="13" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;

@@ -5,6 +5,8 @@
   function seeded(text) { let h = 1779033703; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; let a = h >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const tools = r => { const int = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = a => a[Math.floor(r() * a.length)], shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return { int, pick, shuf, some: (a, n) => shuf(a).slice(0, n) }; };
   const h = (el, s) => { el.innerHTML = s; return el; };
+  // The holiday on a puzzle's date (or today, for extra games): its words, pictures and colors
+  const SN = root.Season, HD = date => SN ? SN.data(date) : null, MX = a => SN ? SN.mix(a) : a, PC = n => (SN ? SN.piece() : ['crown', 'crowns'])[n === 1 ? 0 : 1], PLAIN = () => K.CATS.filter(c => !c.s), lens = (a, n) => a.filter(w => w.length === n);
 
   // A path that visits every square once, made by repeatedly rerouting its ends
   function fullPath(w, ht, r) {
@@ -26,10 +28,10 @@
   /* ---------- Mini Crossword ---------- */
   const crossword = {
     name: 'Mini Crossword', topic: 'Daily crossword', how: 'Fill the grid from the clues. Tap a square twice to change direction.', color: '#ffc928', art: 'A+',
-    make(r, lv) {
-      const { shuf } = tools(r), pool = K.DICT.filter(x => x.t <= (lv < 3 ? 1 : lv < 5 ? 2 : 3) && x.w.length < 9 && x.m.length < 62 && !x.m.includes('(') && !x.m.includes(x.w.slice(0, 5)));
+    make(r, lv, date) {
+      const { shuf } = tools(r), hd = HD(date), pool = K.DICT.filter(x => x.t <= (lv < 3 ? 1 : lv < 5 ? 2 : 3) && x.w.length < 9 && x.m.length < 62 && !x.m.includes('(') && !x.m.includes(x.w.slice(0, 5)));
       for (;;) {
-        const cand = shuf(pool).slice(0, 170).sort((a, b) => b.w.length - a.w.length), g = new Map(), put = [], at = (x, y) => g.get(x + ',' + y); let bx = [0, 0, 0, 0];
+        const long = (a, b) => b.w.length - a.w.length, cand = [...(hd ? shuf(hd.w.filter(x => x.w.length > 2 && x.w.length < 9)).slice(0, 34).sort(long) : []), ...shuf(pool).slice(0, 170).sort(long)], g = new Map(), put = [], at = (x, y) => g.get(x + ',' + y); let bx = [0, 0, 0, 0];
         const fits = (w, x, y, d) => { let cross = 0; const dx = d ? 0 : 1, dy = d ? 1 : 0; if (at(x - dx, y - dy) || at(x + dx * w.length, y + dy * w.length)) return 0; for (let i = 0; i < w.length; i++) { const X = x + dx * i, Y = y + dy * i, c = at(X, Y); if (c) { if (c !== w[i]) return 0; cross++; } else if (at(X + dy, Y + dx) || at(X - dy, Y - dx)) return 0; } const e = [Math.min(bx[0], x), Math.min(bx[1], y), Math.max(bx[2], x + dx * (w.length - 1)), Math.max(bx[3], y + dy * (w.length - 1))]; return e[2] - e[0] < 10 && e[3] - e[1] < 10 ? cross : 0; };
         const set = (c, x, y, d) => { [...c.w].forEach((l, i) => g.set(d ? x + ',' + (y + i) : x + i + ',' + y, l)); put.push({ w: c.w, m: c.m, x, y, d }); bx = [Math.min(bx[0], x), Math.min(bx[1], y), Math.max(bx[2], d ? x : x + c.w.length - 1), Math.max(bx[3], d ? y + c.w.length - 1 : y)]; };
         const first = cand.find(c => c.w.length < 9); set(first, 0, 0, 0);
@@ -59,19 +61,19 @@
   const HUES = ['#ffc928', '#ff7fab', '#2ecb71', '#ff8a4c', '#9b83ff', '#5ad1e6', '#d7e04a', '#f0a6ff'];
   const bent = {
     name: 'Bent Words', topic: 'Daily wordbend', how: 'Every letter belongs to a word on the theme. Drag through neighboring letters to trace each word.', color: '#ff7fab', art: '↳',
-    make(r, lv) {
-      const { pick, shuf } = tools(r), [W, H] = lv < 3 ? [5, 5] : lv < 5 ? [5, 6] : [6, 6];
+    make(r, lv, date) {
+      const hd = HD(date), cats = PLAIN(), { pick, shuf } = tools(r), [W, H] = lv < 3 ? [5, 5] : lv < 5 ? [5, 6] : [6, 6];
       for (;;) {
-        const c = pick(K.CATS), w = c.m.filter(x => /^[a-z]{4,9}$/.test(x)); let hit = null;
+        const c = hd ? hd.theme : pick(cats), w = c.m.filter(x => /^[a-z]{4,9}$/.test(x)); let hit = null;
         for (let k = 0; k < 300 && !hit; k++) { let n = 0; const o = []; for (const x of shuf(w)) { if (n + x.length <= W * H) { o.push(x); n += x.length; } if (n === W * H) { hit = o; break; } } }
         if (!hit) continue; const { p, nb } = fullPath(W, H, r), g = Array(W * H); let i = 0; const words = hit.map(x => { const path = p.slice(i, i += x.length); [...x].forEach((l, j) => g[path[j]] = l); return { w: x, path }; });
         return { W, H, g, words, theme: c.n, adj: g.map((_, k) => nb(k)) };
       }
     },
     mount(el, z, ui) {
-      const got = new Map(); let cur = [];
+      const got = new Map(), hues = MX(HUES); let cur = [];
       h(el, `<p class="theme">Theme: <b>${z.theme}</b></p><p class="trace"></p><div class="bw" style="grid-template-columns:repeat(${z.W},1fr)">${z.g.map((l, i) => `<button data-i="${i}">${l.toUpperCase()}</button>`).join('')}</div><p class="left"></p>`);
-      const cells = [...el.querySelectorAll('[data-i]')], draw = () => { cells.forEach((c, i) => { const w = got.get(i); c.style.background = w !== undefined ? HUES[w % 8] : cur.includes(i) ? '#0a0a0a' : ''; c.style.color = w === undefined && cur.includes(i) ? '#fff' : ''; }); el.querySelector('.trace').textContent = cur.map(i => z.g[i]).join('').toUpperCase() || '\u00a0'; const f = z.words.map((w, k) => got.get(w.path[0]) === k ? cap(w.w) : w.w.length + ' letters'); el.querySelector('.left').textContent = f.join(' · '); };
+      const cells = [...el.querySelectorAll('[data-i]')], draw = () => { cells.forEach((c, i) => { const w = got.get(i); c.style.background = w !== undefined ? hues[w % 8] : cur.includes(i) ? '#0a0a0a' : ''; c.style.color = w === undefined && cur.includes(i) ? '#fff' : ''; }); el.querySelector('.trace').textContent = cur.map(i => z.g[i]).join('').toUpperCase() || '\u00a0'; const f = z.words.map((w, k) => got.get(w.path[0]) === k ? cap(w.w) : w.w.length + ' letters'); el.querySelector('.left').textContent = f.join(' · '); };
       const lock = k => { z.words[k].path.forEach(i => got.set(i, k)); if (got.size === z.g.length) ui.done(); };
       const add = i => { if (got.has(i)) return; if (cur.length > 1 && cur[cur.length - 2] === i) cur.pop(); else if (!cur.includes(i) && (!cur.length || z.adj[cur[cur.length - 1]].includes(i))) cur.push(i); draw(); };
       const check = () => { const s = cur.map(i => z.g[i]).join(''), k = z.words.findIndex(w => w.w === s || w.w === [...s].reverse().join('')); if (k >= 0) { const same = z.words[k].path.every(i => cur.includes(i)); if (same) lock(k); else ui.say('Right word, but it bends a different way.'); } else if (cur.length > 3) ui.say('Not one of the words.'); cur = []; draw(); };
@@ -90,8 +92,8 @@
     mount(el, z, ui) {
       const N = z.n * z.n, paths = z.seg.map(() => []), dot = {}; z.seg.forEach((s, k) => { dot[s[0]] = k; dot[s[s.length - 1]] = k; }); let act = -1;
       h(el, `<div class="cl" style="grid-template-columns:repeat(${z.n},1fr)">${Array.from({ length: N }, (_, i) => `<button data-i="${i}" aria-label="Square ${i + 1}"></button>`).join('')}<svg viewBox="0 0 ${z.n} ${z.n}" aria-hidden="true"></svg></div><p class="left"></p>`);
-      const C = ['#ff4f5e', '#2b9dff', '#ffc928', '#2ecb71', '#ff7fab', '#ff8a3d', '#ffffff', '#5ad1e6'], xy = i => (i % z.n + .5) + ' ' + ((i / z.n | 0) + .5), joined = k => { const p = paths[k]; return p.length > 1 && dot[p[0]] === k && dot[p[p.length - 1]] === k; };
-      const draw = () => { el.querySelector('svg').innerHTML = paths.map((p, k) => p.length > 1 ? `<path d="M${p.map(xy).join('L')}" fill="none" stroke="${C[k]}" stroke-width=".34" stroke-linecap="round" stroke-linejoin="round"/>` : '').join('') + Object.keys(dot).map(i => `<circle cx="${i % z.n + .5}" cy="${(i / z.n | 0) + .5}" r=".34" fill="${C[dot[i]]}"/><text x="${i % z.n + .5}" y="${(i / z.n | 0) + .63}" font-size=".36" font-weight="800" text-anchor="middle" fill="#0a0a0a">${'ABCDEFGH'[dot[i]]}</text>`).join(''); const f = new Set(paths.flat()).size; el.querySelector('.left').textContent = `${paths.filter((_, k) => joined(k)).length} of ${z.seg.length} joined, ${N - f} squares to fill`; };
+      const look = SN && SN.look(), dotAt = (x, y, c) => look ? `<path d="${SN.SIL[look.sil]}" fill="${c}" transform="translate(${x - .46} ${y - .46}) scale(.0383)"/>` : `<circle cx="${x}" cy="${y}" r=".34" fill="${c}"/>`, C = ['#ff4f5e', '#2b9dff', '#ffc928', '#2ecb71', '#ff7fab', '#ff8a3d', '#ffffff', '#5ad1e6'], xy = i => (i % z.n + .5) + ' ' + ((i / z.n | 0) + .5), joined = k => { const p = paths[k]; return p.length > 1 && dot[p[0]] === k && dot[p[p.length - 1]] === k; };
+      const draw = () => { el.querySelector('svg').innerHTML = paths.map((p, k) => p.length > 1 ? `<path d="M${p.map(xy).join('L')}" fill="none" stroke="${C[k]}" stroke-width=".34" stroke-linecap="round" stroke-linejoin="round"/>` : '').join('') + Object.keys(dot).map(i => `${dotAt(i % z.n + .5, (i / z.n | 0) + .5, C[dot[i]])}<text x="${i % z.n + .5}" y="${(i / z.n | 0) + .63}" font-size=".36" font-weight="800" text-anchor="middle" fill="#0a0a0a">${'ABCDEFGH'[dot[i]]}</text>`).join(''); const f = new Set(paths.flat()).size; el.querySelector('.left').textContent = `${paths.filter((_, k) => joined(k)).length} of ${z.seg.length} joined, ${N - f} squares to fill`; };
       const over = i => { if (act < 0) return; const p = paths[act], last = p[p.length - 1]; if (i === last) return; const at = p.indexOf(i); if (at >= 0) { p.length = at + 1; return draw(); } if (joined(act) || !z.adj[last].includes(i) || (dot[i] !== undefined && dot[i] !== act)) return; paths.forEach((q, k) => { const j = k !== act ? q.indexOf(i) : -1; if (j >= 0) q.length = j; }); p.push(i); draw(); };
       drag(el.querySelector('.cl'), i => { if (dot[i] !== undefined) { act = dot[i]; paths[act] = [i]; } else { act = paths.findIndex(p => p.includes(i)); if (act >= 0) paths[act].length = paths[act].indexOf(i) + 1; } draw(); }, over, () => { act = -1; if (paths.every((_, k) => joined(k))) { if (new Set(paths.flat()).size === N) ui.done(); else ui.say('All joined, but some squares are still empty.'); } });
       const same = (p, s) => p.length === s.length && s.every(i => p.includes(i));
@@ -128,10 +130,10 @@
   /* ---------- Four Groups ---------- */
   const groups = {
     name: 'Four Groups', topic: 'Like Connections', how: 'Sort sixteen words into four groups of four. Four mistakes end the game.', color: '#5ad1e6', art: '4×4',
-    make(r, lv) {
-      const { pick, some, shuf } = tools(r), plain = K.CATS.filter(c => c.m.length > 4), easy = plain.filter(c => !K.LOOSE.test(c.n)), sly = plain.filter(c => K.LOOSE.test(c.n)), pair = K.PAIR.filter(c => c.m.length > 4);
+    make(r, lv, date) {
+      const hd = HD(date), { pick, some, shuf } = tools(r), plain = PLAIN().filter(c => c.m.length > 4), easy = plain.filter(c => !K.LOOSE.test(c.n)), sly = plain.filter(c => K.LOOSE.test(c.n)), pair = K.PAIR.filter(c => c.m.length > 4);
       for (;;) {
-        const g = lv < 3 ? [...some(easy, 2), pick(sly), pick(pair)] : lv < 5 ? [pick(easy), ...some(sly, 2), pick(pair)] : [pick(easy), pick(sly), ...some(pair, 2)]; if (new Set(g).size < 4 || g.some((a, i) => g.some((b, k) => k > i && a.m && b.m && K.near(a, b)))) continue;
+        const g = hd ? [...some(hd.cats, 3), pick(lv < 3 ? easy : pair)] : lv < 3 ? [...some(easy, 2), pick(sly), pick(pair)] : lv < 5 ? [pick(easy), ...some(sly, 2), pick(pair)] : [pick(easy), pick(sly), ...some(pair, 2)]; if (new Set(g).size < 4 || g.some((a, i) => g.some((b, k) => k > i && a.m && b.m && K.near(a, b)))) continue;
         const out = g.map(c => ({ n: c.n, w: some(c.m.filter(x => !g.some(o => o !== c && o.m.includes(x)) && !(c.w && c.w === x)), 4) })); if (out.some(o => o.w.length < 4) || new Set(out.flatMap(o => o.w)).size < 16) continue;
         return { g: out, tiles: shuf(out.flatMap((o, k) => o.w.map(w => ({ w, k })))) };
       }
@@ -139,7 +141,7 @@
     mount(el, z, ui) {
       let tiles = z.tiles.slice(), sel = [], lives = 4; const done = [], tried = new Set();
       h(el, '<div class="fg"></div><p class="left"></p><div class="btns"><button class="go ln" data-a="mix">Shuffle</button><button class="go ln" data-a="none">Clear</button><button class="go" data-a="go">Submit</button></div>');
-      const hue = ['#ffc928', '#2ecb71', '#ff7fab', '#b9a7ff'], draw = () => { el.querySelector('.fg').innerHTML = done.map(k => `<div class="row4" style="background:${hue[k]}"><b>${z.g[k].n}</b>${z.g[k].w.join(', ')}</div>`).join('') + tiles.map(t => `<button data-w="${t.w}" class="${sel.includes(t.w) ? 'on' : ''}" aria-pressed="${sel.includes(t.w)}">${t.w}</button>`).join(''); el.querySelector('.left').textContent = `Mistakes left: ${lives}`; el.querySelector('[data-a=go]').disabled = sel.length !== 4; };
+      const hue = MX(['#ffc928', '#2ecb71', '#ff7fab', '#b9a7ff']), draw = () => { el.querySelector('.fg').innerHTML = done.map(k => `<div class="row4" style="background:${hue[k]}"><b>${z.g[k].n}</b>${z.g[k].w.join(', ')}</div>`).join('') + tiles.map(t => `<button data-w="${t.w}" class="${sel.includes(t.w) ? 'on' : ''}" aria-pressed="${sel.includes(t.w)}">${t.w}</button>`).join(''); el.querySelector('.left').textContent = `Mistakes left: ${lives}`; el.querySelector('[data-a=go]').disabled = sel.length !== 4; };
       const lock = k => { done.push(k); tiles = tiles.filter(t => t.k !== k); sel = []; draw(); if (done.length === 4 && lives > 0) ui.done(); };
       el.addEventListener('click', e => { const w = e.target.closest('[data-w]'), a = e.target.closest('[data-a]'); if (w) { const x = w.dataset.w; if (sel.includes(x)) sel = sel.filter(y => y !== x); else if (sel.length < 4) sel.push(x); draw(); } else if (a && lives > 0) { if (a.dataset.a === 'mix') { tiles = K.shuf(tiles); draw(); } else if (a.dataset.a === 'none') { sel = []; draw(); } else { const ks = sel.map(x => tiles.find(t => t.w === x).k), key = sel.slice().sort().join(); if (ks.every(k => k === ks[0])) return lock(ks[0]); if (tried.has(key)) return ui.say('You already tried those four.'); tried.add(key); lives--; ui.miss(); const top = Math.max(...[0, 1, 2, 3].map(k => ks.filter(x => x === k).length)); ui.say(top === 3 ? 'One away.' : 'Not a group.'); draw(); if (!lives) { [0, 1, 2, 3].filter(k => !done.includes(k)).forEach(lock); ui.lost(); } } } });
       draw(); return { hint() { const k = [0, 1, 2, 3].find(k => !done.includes(k)); ui.say(`One group is: ${z.g[k].n}.`); }, solve() { [0, 1, 2, 3].filter(k => !done.includes(k)).forEach(lock); } };
@@ -152,9 +154,9 @@
   const RUN = [0, 2, 4].map(y => [0, 1, 2, 3, 4].map(x => PI[x + ',' + y])).concat([0, 2, 4].map(x => [0, 1, 2, 3, 4].map(y => PI[x + ',' + y])));
   const hatch = {
     name: 'Crosshatch', topic: 'Like Waffle', how: 'Swap letters until all six words are right. Green is in place; yellow belongs elsewhere in that word.', color: '#ff8a3d', art: '#',
-    make(r) {
-      const { pick, shuf, int } = tools(r); let w;
-      for (;;) { const a = pick(FIVE), d = [0, 2, 4].map(i => pick(byEnds[a[i] + '..'] || [''])); if (d.includes('')) continue; const m = byEnds[d[0][2] + d[1][2] + d[2][2]], e = byEnds[d[0][4] + d[1][4] + d[2][4]]; if (!m || !e) continue; w = [a, pick(m), pick(e), ...d]; if (new Set(w).size === 6) break; }
+    make(r, lv, date) {
+      const { pick, shuf, int } = tools(r), hd = HD(date), hol = hd ? hd.five.filter(x => FIVE.includes(x)) : []; let w, best = null, tries = 0, found = 0;
+      for (;;) { if (hol.length && ++tries > 60000) { w = best; if (w) break; } const a = pick(hol.length && r() < .7 ? hol : FIVE), d = [0, 2, 4].map(i => pick(byEnds[a[i] + '..'] || [''])); if (d.includes('')) continue; const m = byEnds[d[0][2] + d[1][2] + d[2][2]], e = byEnds[d[0][4] + d[1][4] + d[2][4]]; if (!m || !e) continue; const like = q => q.find(x => hol.includes(x)) || pick(q); w = [a, like(m), like(e), ...d]; if (new Set(w).size < 6) continue; if (!hol.length) break; const n = w.filter(x => hol.includes(x)).length; if (!best || n > best.n) { best = w; best.n = n; } if (++found > 60) { w = best; break; } }
       const sol = Array(21); RUN.forEach((run, i) => run.forEach((c, j) => sol[c] = w[i][j]));
       let now, k; do { now = sol.slice(); k = 0; for (let t = 0; t < 200 && k < 10; t++) { const [i, j] = [int(0, 20), int(0, 20)]; if (now[i] !== now[j] && now[i] === sol[i] ) { [now[i], now[j]] = [now[j], now[i]]; k++; } } } while (now.filter((c, i) => c === sol[i]).length > 8 || now.filter((c, i) => c === sol[i]).length < 3);
       return { w, sol, now, swaps: 15 };
@@ -174,11 +176,11 @@
   /* ---------- Alibi ---------- */
   const bits = n => { n -= n >>> 1 & 0x55555555; n = (n & 0x33333333) + (n >>> 2 & 0x33333333); return Math.imul(n + (n >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
   const HOLD = c => c.t === 'n' ? x => bits(x & c.a) === c.k : c.t === 'odd' ? x => (bits(x & c.a) & 1) === c.k : x => bits(x & c.a) > bits(x & c.b);
-  const TRADE = ['baker', 'pilot', 'nurse', 'painter', 'singer', 'farmer'];
+  const NAMED = K.NAMES.slice(0, 46), TRADE = ['baker', 'pilot', 'nurse', 'painter', 'singer', 'farmer'];
   const alibi = {
     name: 'Alibi', topic: 'Like Clues by Sam', how: 'Decide who is guilty using logic alone. Each person you clear or accuse gives a new clue, and every clue is true. An even number can be zero.', color: '#ffb3c7', art: '?!',
-    make(r, lv) {
-      const { int, pick, shuf, some } = tools(r), W = 4, H = lv < 3 ? 3 : 4, N = W * H, ALL = 1 << N, nm = some(K.NAMES, N).sort(), job = Array.from({ length: N }, (_, i) => TRADE[i % (N > 12 ? 5 : 4)]), jobs = shuf(job), who = m => nm.filter((_, i) => m >> i & 1);
+    make(r, lv, date) {
+      const hd = HD(date), { int, pick, shuf, some } = tools(r), W = 4, H = lv < 3 ? 3 : 4, N = W * H, ALL = 1 << N, nm = some(hd ? hd.names : NAMED, N).sort(), job = Array.from({ length: N }, (_, i) => (hd ? hd.trade : TRADE)[i % (N > 12 ? 5 : 4)]), jobs = shuf(job), who = m => nm.filter((_, i) => m >> i & 1);
       const near = nm.map((_, i) => { let m = 0; for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const X = i % W + x, Y = (i / W | 0) + y; if ((x || y) && X >= 0 && X < W && Y >= 0 && Y < H) m |= 1 << Y * W + X; } return m; }), row = [...Array(H).keys()].map(y => 15 << y * 4), col = [0, 1, 2, 3].map(x => [...Array(H).keys()].reduce((m, y) => m | 1 << y * 4 + x, 0)), trade = Object.fromEntries([...new Set(jobs)].map(j => [j, jobs.reduce((m, q, i) => q === j ? m | 1 << i : m, 0)]));
       const say = k => k === 0 ? 'None' : k === 1 ? 'Exactly one' : `Exactly ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][k]}`, is = k => k === 1 ? 'is' : 'are';
       const clue = (sol, me) => { const t = int(0, 6); let a, b, k; const i = int(0, N - 1), j = (i + int(1, N - 1)) % N;
@@ -217,7 +219,7 @@
   const crypt = {
     name: 'Cryptogram', topic: 'Famous quotes', how: 'Every letter stands for another letter throughout. Crack the code to read the quote.', color: '#d7e04a', art: 'X=E',
     make(r, lv, date) {
-      const { pick, shuf } = tools(r), [y, m, d] = (date || '1970-1-1').split('-').map(Number), n = QUOTES.length, [text, by] = !date && root.Live && Math.random() < .85 && newQuote() || QUOTES[date ? ORDER[(Math.round(Date.UTC(y, m - 1, d) / 864e5) % n + n) % n] : unseen(pick)];
+      const { pick, shuf } = tools(r), [y, m, d] = (date || '1970-1-1').split('-').map(Number), n = QUOTES.length, hd = HD(date), [text, by] = hd ? hd.quotes[date ? (Math.round(Date.UTC(y, m - 1, d) / 864e5) + y) % hd.quotes.length : Math.floor(Math.random() * hd.quotes.length)] : !date && root.Live && Math.random() < .85 && newQuote() || QUOTES[date ? ORDER[(Math.round(Date.UTC(y, m - 1, d) / 864e5) % n + n) % n] : unseen(pick)];
       let c; do c = shuf(AZ); while (c.some((x, i) => x === AZ[i])); const key = Object.fromEntries(AZ.map((x, i) => [x, c[i]])), used = [...new Set(text.toLowerCase().match(/[a-z]/g))];
       return { text, by, key, given: shuf(used).slice(0, lv < 3 ? 4 : lv < 5 ? 2 : 0), showBy: lv < 5 };
     },
@@ -237,12 +239,13 @@
   /* ---------- Color Drift ---------- */
   // Colors are blended in OKLab, where equal steps look equally far apart
   const rgb = ([L, a, b]) => { const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055); };
+  const oklab = c => { const [R, G, B] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), l = Math.cbrt(.4122214708 * R + .5363325363 * G + .0514459929 * B), m = Math.cbrt(.2119034982 * R + .6806995451 * G + .1073969566 * B), s = Math.cbrt(.0883024619 * R + .2817188376 * G + .6299787005 * B); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
   const drift = {
     name: 'Color Drift', topic: 'Color gradient', how: 'Swap tiles until the colors blend smoothly in every direction. Dotted tiles are already in place.', color: '#dfe2e6', art: '▦',
-    make(r, lv) {
-      const { shuf } = tools(r), [W, H] = lv < 3 ? [4, 5] : lv < 5 ? [5, 6] : [6, 7], gap = lv < 3 ? .055 : lv < 5 ? .042 : .034, N = W * H;
+    make(r, lv, date) {
+      const hd = HD(date), { shuf } = tools(r), [W, H] = lv < 3 ? [4, 5] : lv < 5 ? [5, 6] : [6, 7], gap = lv < 3 ? .055 : lv < 5 ? .042 : .034, N = W * H; let tries = 0;
       for (;;) {
-        const h0 = r() * 6.283, way = r() < .5 ? 1 : -1, C = [0, 1, 3, 2].map(i => { const t = h0 + way * i * (.7 + r() * .9), c = .06 + r() * .13; return [.42 + r() * .5, c * Math.cos(t), c * Math.sin(t)]; });
+        const own = hd && ++tries < 400 ? shuf(hd.grad).slice(0, 4).map(c => oklab(c).map((v, i) => v + (r() - .5) * (i ? .05 : .16))) : null, h0 = r() * 6.283, way = r() < .5 ? 1 : -1, C = own || [0, 1, 3, 2].map(i => { const t = h0 + way * i * (.7 + r() * .9), c = .06 + r() * .13; return [.42 + r() * .5, c * Math.cos(t), c * Math.sin(t)]; });
         const lab = Array.from({ length: N }, (_, i) => { const x = i % W / (W - 1), y = (i / W | 0) / (H - 1); return [0, 1, 2].map(k => (C[0][k] * (1 - x) + C[1][k] * x) * (1 - y) + (C[2][k] * (1 - x) + C[3][k] * x) * y); });
         const px = lab.map(rgb); if (px.some(p => p.some(v => v < 0 || v > 1)) || lab.some((a, i) => lab.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < gap))) continue;
         const corner = [0, W - 1, N - W, N - 1], rest = [...Array(N).keys()].filter(i => !corner.includes(i)), pins = [...corner, ...shuf(rest).slice(0, lv < 5 ? 3 : 1)], free = rest.filter(i => !pins.includes(i));
@@ -271,12 +274,13 @@
     if (w in checked) return checked[w]; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
     try { const r = await fetch(`https://api.datamuse.com/words?sp=${w}&md=dp&max=1`, { signal: ctl.signal, credentials: 'omit' }), x = (await r.json())[0]; return checked[w] = !!(x && x.word === w && x.defs && !(x.tags || []).includes('prop') && !/[A-Z]/.test(x.defHeadword || '') && !/abbreviation|initialism|misspelling|surname/i.test(x.defs[0])); } catch (e) { return false; } finally { clearTimeout(t); }
   }
+  const PAIRED = {}, festive = hd => { const o = []; for (const { w } of hd.w) { if (w.length < 4 || /(.)\1/.test(w) || !FULL.has(w)) continue; const x = { w, m: mask(w) }; for (const b of STARTS[w[w.length - 1]] || []) if (b.w !== w && bits(x.m | b.m) === 12) o.push([x, b]); for (const b of SEED) if (b.w !== w && b.w[b.w.length - 1] === w[0] && bits(x.m | b.m) === 12) o.push([b, x]); } const by = {}; o.forEach(q => { const k = hd.w.some(x => x.w === q[0].w) ? q[0].w : q[1].w; (by[k] = by[k] || []).push(q); }); return Object.values(by).flatMap(a => tools(seeded(hd.id)).some(a, 12)); };
   const ricochet = {
     name: 'Ricochet', topic: 'Like Letter Boxed', how: 'Use every letter. Each word starts with the last letter of the one before, and two letters in a row must come from different sides.', color: '#a6ec8a', art: '◇',
-    make(r, lv) {
-      const { pick, shuf } = tools(r);
+    make(r, lv, date) {
+      const { pick, shuf } = tools(r), hd = HD(date), duo = hd ? PAIRED[hd.id] || (PAIRED[hd.id] = festive(hd)) : []; let tries = 0;
       for (;;) {
-        const a = pick(SEED), end = a.w[a.w.length - 1], fits = (STARTS[end] || []).filter(b => bits(a.m | b.m) === 12 && b.w !== a.w); if (!fits.length) continue;
+        const own = duo.length && ++tries < 40 ? pick(duo) : null, a = own ? own[0] : pick(SEED), end = a.w[a.w.length - 1], fits = own ? [own[1]] : (STARTS[end] || []).filter(b => bits(a.m | b.m) === 12 && b.w !== a.w); if (!fits.length) continue;
         const b = pick(fits), all = a.m | b.m; if (bits(all & RARE) > 1 || bits(all & VOWELS) < 3) continue;
         // Share the letters out so that neither word repeats a side
         const ls = shuf([...'abcdefghijklmnopqrstuvwxyz'].filter((_, i) => all >> i & 1)), foe = {}; for (const w of [a.w, b.w]) for (let i = 1; i < w.length; i++) { (foe[w[i]] = foe[w[i]] || new Set()).add(w[i - 1]); (foe[w[i - 1]] = foe[w[i - 1]] || new Set()).add(w[i]); }
@@ -323,7 +327,8 @@
   const guess = {
     name: 'Hunch', topic: 'Like Wordle', how: 'Guess the five-letter word. Green is in place, yellow is in the word but elsewhere. Four at once is the hard version.', color: '#ffc58a', art: '?',
     make(r, lv, date) {
-      if (!date) { const w = tools(r).some(FIVES, 5); return { sets: [[w[0]], w.slice(1)] }; }
+      const hd = HD(date); if (hd && date) { const l = tools(seeded(hd.id + date.slice(0, 4))).shuf(lens(hd.five, 5)), d = DAY(date), one = l[d % l.length], rest = l.filter(w => w !== one); return { sets: [[one], [0, 1, 2, 3].map(k => rest[wrap(d * 4 + k, rest.length)])] }; }
+      if (!date) { const w = tools(r).some(hd ? lens(hd.five, 5) : FIVES, 5); return { sets: [[w[0]], w.slice(1)] }; }
       const d = DAY(date), n = DEAL.length, half = n >> 1; return { sets: [[DEAL[wrap(d, n)]], [0, 1, 2, 3].map(k => DEAL[wrap(d * 4 + k + half, n)])] };
     },
     mount(el, z, ui) {
@@ -358,10 +363,10 @@
   const hunt = {
     name: 'Petals', topic: 'Like Spelling Bee', steady: true, how: 'Make words of four or more letters. Always use the middle one. Letters can repeat.', color: '#ff9c8f', art: '✿',
     make(r, lv, date) {
-      const { pick, shuf } = tools(r), all = longs(), full = all.filter(x => x.f && bits(x.m) === 7 && x.w.length < 12);
+      const { pick, shuf } = tools(r), all = longs(), full = all.filter(x => x.f && bits(x.m) === 7 && x.w.length < 12), hd = HD(date), hol = hd ? hd.w.filter(x => x.w.length > 3).map(x => mask(x.w)).filter(m => bits(m) < 8) : [], rich = hd ? [...new Set([...full.filter(x => hd.w.some(q => q.w === x.w)).map(x => x.m), ...Array.from({ length: 260 }, () => pick(full).m)])].map(m => [hol.filter(q => !(q & ~m)).length, m]).sort((a, b) => b[0] - a[0]).slice(0, 14).map(x => x[1]) : []; let tries = 0;
       for (;;) {
-        const m = pick(full).m, ls = shuf([...'abcdefghijklmnopqrstuvwxyz'].filter((_, i) => m >> i & 1)), pool = all.filter(x => !(x.m & ~m));
-        for (const mid of ls) { const c = mask(mid), ok = pool.filter(x => x.m & c), easy = ok.filter(x => x.f), pts = easy.reduce((n, x) => n + points(x.w), 0); if (easy.length < 16 || easy.length > 60 || pts < 50) continue; return { mid, out: ls.filter(l => l !== mid), words: ok.map(x => x.w), easy: easy.map(x => x.w), goal: Math.min(90, Math.round(pts * (lv < 3 ? .4 : lv < 5 ? .5 : .6))), date }; }
+        const m = rich.length && ++tries < 30 ? pick(rich) : pick(full).m, ls = shuf([...'abcdefghijklmnopqrstuvwxyz'].filter((_, i) => m >> i & 1)), pool = all.filter(x => !(x.m & ~m));
+        for (const mid of ls) { const c = mask(mid), ok = pool.filter(x => x.m & c), easy = ok.filter(x => x.f), pts = easy.reduce((n, x) => n + points(x.w), 0); if (easy.length < 16 || easy.length > 60 || pts < 50) continue; return { mid, out: ls.filter(l => l !== mid), words: ok.map(x => x.w), easy: easy.map(x => x.w), goal: Math.min(90, Math.round(pts * (lv < 3 ? .4 : lv < 5 ? .5 : .6))), date: date && hd ? date + '~' + hd.id : date }; }
       }
     },
     mount(el, z, ui) {
@@ -404,7 +409,7 @@
 
   /* ---------- Crown Court ---------- */
   const crowns = {
-    name: 'Crown Court', topic: 'Like Queens', how: 'Place one crown in every row, column and color. Crowns cannot touch, even at a corner. Tap once for a cross, twice for a crown.', color: '#f3a8f0', art: '♛',
+    name: 'Crown Court', topic: 'Like Queens', get how() { const a = PC(1), b = PC(2); return `Place one ${a} in every row, column and color. ${b[0].toUpperCase() + b.slice(1)} cannot touch, even at a corner. Tap once for a cross, twice for a ${a}.`; }, get pic() { const v = SN && SN.look(); return v ? `<circle cx="100" cy="56" r="44" fill="#fff"/><svg x="70" y="26" width="60" height="60" viewBox="0 0 24 24">${v.pic}</svg>` : ''; }, color: '#f3a8f0', art: '♛',
     make(r, lv) {
       const { pick, shuf } = tools(r), n = lv < 3 ? 7 : lv < 5 ? 8 : 9, N = n * n, R = [...Array(n).keys()], X = i => i % n, Y = i => i / n | 0;
       const nb = Array.from({ length: N }, (_, i) => [X(i) && i - 1, X(i) < n - 1 && i + 1, Y(i) && i - n, Y(i) < n - 1 && i + n].filter((v, k) => v !== false && !(v === 0 && !(k === 0 && i === 1 || k === 2 && i === n))));
@@ -425,15 +430,15 @@
       }
     },
     mount(el, z, ui) {
-      const { n, reg, sol } = z, N = n * n, st = Array(N).fill(0), fixed = new Set(), C = ['#ffb3c4', '#ffe07a', '#a5e8b8', '#a9d4ff', '#cdb8ff', '#ffb984', '#ffffff', '#8fe6e4', '#c9c9ce'], crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 19 1.500 7.500l6 4L12 4l4.500 7.500 6-4L20.500 19z"/></svg>'; let over = false, from = -1, moved = false, val = 1;
+      const { n, reg, sol } = z, N = n * n, st = Array(N).fill(0), fixed = new Set(), C = MX(['#ffb3c4', '#ffe07a', '#a5e8b8', '#a9d4ff', '#cdb8ff', '#ffb984', '#ffffff', '#8fe6e4', '#c9c9ce']), look = SN && SN.look(), crown = `<svg viewBox="0 0 24 24" aria-hidden="true" class="${look ? 'sn-pc' : ''}">${look ? look.pic : '<path d="M3.500 19 1.500 7.500l6 4L12 4l4.500 7.500 6-4L20.500 19z"/>'}</svg>`; let over = false, from = -1, moved = false, val = 1;
       const edge = i => { const o = [], x = i % n, y = i / n | 0, t = (c, s) => c && o.push(s); t(x === n - 1 ? 0 : reg[i + 1] !== reg[i], 'inset -2px 0 #0a0a0a'); t(x && reg[i - 1] !== reg[i], 'inset 2px 0 #0a0a0a'); t(y && reg[i - n] !== reg[i], 'inset 0 2px #0a0a0a'); t(y === n - 1 ? 0 : reg[i + n] !== reg[i], 'inset 0 -2px #0a0a0a'); return [...o, 'inset 0 0 0 .5px #0006'].join(','); };
       h(el, `<div class="qn" style="grid-template-columns:repeat(${n},1fr);--w:${n}">${reg.map((k, i) => `<button data-i="${i}" style="background:${C[k]};box-shadow:${edge(i)}"></button>`).join('')}</div><p class="left"></p><div class="btns"><button class="go ln" data-a="clear">Clear</button></div>`);
       const cells = [...el.querySelectorAll('[data-i]')], put = () => st.map((v, i) => i).filter(i => st[i] === 2), clash = (a, b) => a !== b && (a % n === b % n || (a / n | 0) === (b / n | 0) || reg[a] === reg[b] || Math.abs(a % n - b % n) < 2 && Math.abs((a / n | 0) - (b / n | 0)) < 2);
-      const draw = () => { const p = put(), bad = new Set(p.filter(a => p.some(b => clash(a, b)))); cells.forEach((b, i) => { const v = st[i]; if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === 2 ? crown : v ? '×' : ''; } b.className = bad.has(i) ? 'bad' : fixed.has(i) ? 'fix' : ''; b.setAttribute('aria-label', `Row ${(i / n | 0) + 1}, column ${i % n + 1}, color ${reg[i] + 1}${v === 2 ? ', crown' : v ? ', crossed out' : ''}`); }); el.querySelector('.left').textContent = `${p.length} of ${n} crowns` + (bad.size ? '. Some of them clash.' : ''); if (!over && p.length === n && !bad.size) { over = true; el.querySelector('.btns').remove(); ui.done(); } };
+      const draw = () => { const p = put(), bad = new Set(p.filter(a => p.some(b => clash(a, b)))); cells.forEach((b, i) => { const v = st[i]; if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === 2 ? crown : v ? '×' : ''; } b.className = bad.has(i) ? 'bad' : fixed.has(i) ? 'fix' : ''; b.setAttribute('aria-label', `Row ${(i / n | 0) + 1}, column ${i % n + 1}, color ${reg[i] + 1}${v === 2 ? ', ' + PC(1) : v ? ', crossed out' : ''}`); }); el.querySelector('.left').textContent = `${p.length} of ${n} ${PC(2)}` + (bad.size ? '. Some of them clash.' : ''); if (!over && p.length === n && !bad.size) { over = true; el.querySelector('.btns').remove(); ui.done(); } };
       const tap = i => { if (over || fixed.has(i)) return; st[i] = (st[i] + 1) % 3; draw(); };
       drag(el.querySelector('.qn'), i => { from = i; moved = false; }, i => { if (over || i === from && !moved) return; if (!moved) { moved = true; val = st[from] === 1 ? 0 : 1; if (st[from] !== 2) st[from] = val; } if (st[i] !== 2) st[i] = val; draw(); }, () => { if (!moved) tap(from); });
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !e.detail) tap(+b.dataset.i); if (e.target.closest('[data-a]') && !over) { st.forEach((_, i) => { if (!fixed.has(i)) st[i] = 0; }); draw(); } });
-      draw(); return { hint() { if (over) return; const wrong = put().filter(i => !sol.includes(i)); if (wrong.length) { wrong.forEach(i => st[i] = 1); ui.say(`${wrong.length === 1 ? 'One crown was' : wrong.length + ' crowns were'} in the wrong place, so I crossed ${wrong.length === 1 ? 'it' : 'them'} out.`); } else { const i = sol.find(i => st[i] !== 2); st[i] = 2; fixed.add(i); ui.say('Here is one crown.'); } draw(); }, solve() { st.fill(0); sol.forEach(i => st[i] = 2); draw(); } };
+      draw(); return { hint() { if (over) return; const wrong = put().filter(i => !sol.includes(i)); if (wrong.length) { wrong.forEach(i => st[i] = 1); ui.say(`${wrong.length === 1 ? `One ${PC(1)} was` : `${wrong.length} ${PC(2)} were`} in the wrong place, so I crossed ${wrong.length === 1 ? 'it' : 'them'} out.`); } else { const i = sol.find(i => st[i] !== 2); st[i] = 2; fixed.add(i); ui.say(`Here is one ${PC(1)}.`); } draw(); }, solve() { st.fill(0); sol.forEach(i => st[i] = 2); draw(); } };
     }
   };
 
@@ -513,10 +518,10 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
   const picture = {
     name: 'Hidden Picture', topic: 'Nonogram', how: 'The numbers give the runs of filled squares in each row and column, in order. Fill them in to find the picture.', color: '#c4b2ff', art: '▚',
     make(r, lv, date) {
-      const { pick, shuf } = tools(r), d = date ? DAY(date) : 0, a = date ? d % 2 ? ART[HUNG[wrap(d >> 1, ART.length)]] : null : r() < .4 ? pick(ART) : null; let p = a || creature(r), g = p.g.slice();
+      const { pick, shuf } = tools(r), hd = HD(date), d = date ? DAY(date) : 0, mine = hd ? tools(seeded(hd.id)).shuf([...hd.pics, ...ART.filter(x => hd.have.includes(x.n))]) : [], a = hd ? date ? mine[d % mine.length] : pick(mine) : date ? d % 2 ? ART[HUNG[wrap(d >> 1, ART.length)]] : null : r() < .4 ? pick(ART) : null; let p = a || creature(r), g = p.g.slice();
       if (r() < .5) g = g.map((_, i) => g[(i / 10 | 0) * 10 + 9 - i % 10]);
       const keys = LINES.map(l => clue(lineOf(g, l)).join()), given = []; for (let k = work(keys, given); k.includes(-1); k = work(keys, given)) { const i = pick(shuf(k.map((v, i) => i).filter(i => k[i] < 0))); given.push([i, g[i]]); }
-      return { g, n: p.n, keys, given, tint: pick(['#ff4f5e', '#2b7de0', '#0b8f4d', '#e06a00', '#7a4be0', '#d6338a']) };
+      return { g, n: p.n, keys, given, tint: pick(hd ? hd.tints : ['#ff4f5e', '#2b7de0', '#0b8f4d', '#e06a00', '#7a4be0', '#d6338a']) };
     },
     mount(el, z, ui) {
       const st = Array(100).fill(0), lock = new Set(z.given.map(([i, v]) => { st[i] = v ? 1 : 2; return i; })); let mark = false, val = 0, over = false; const K2 = z.keys.map(k => k.split(',')), nums = k => K2[k].map(x => `<b>${x}</b>`).join('');
@@ -538,8 +543,9 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
   const ENDS = {}; const ends = n => ENDS[n] || (ENDS[n] = n === 5 ? FIVES : Lex.common.split(' ').filter(w => w.length === n && KNOWN.has(w) && !/^(john|mike|jack|bill|nick|gene|josh|jean|mark|rick|dick|cock|tits|slut|crap|piss|hell|damn|rape|nazi|anna|mary|jake|adam|carl|dave|fred|greg|jane|jeff|kate|kyle|lisa|luke|matt|paul|pete|phil|ross|ryan|sean|theo|tony|vera|iraq|iran|cuba|peru|rome|york|ohio|utah|kent)$/.test(w)));
   const ladder = {
     name: 'Rungs', topic: 'Word ladder', how: 'Turn the top word into the bottom one. Change one letter at a time, making a real word at every step.', color: '#ffb5cf', art: 'A→B',
-    make(r, lv) {
-      const { pick } = tools(r), n = lv === 5 ? 5 : 4, want = [3, 3, 4, 4, 5, 5][lv] || 4, R = rungs(n), W = ends(n), ok = new Set(W);
+    make(r, lv, date) {
+      const hd = HD(date), { pick } = tools(r), n = lv === 5 ? 5 : 4, want = [3, 3, 4, 4, 5, 5][lv] || 4, R = rungs(n), W = ends(n), ok = new Set(W);
+      const aim = hd ? lens(n === 5 ? hd.five : hd.four, n).filter(w => ok.has(w)) : []; for (let k = 0; aim.length && k < 24; k++) { const b = pick(aim), far = [...reach(R, b)].filter(([w, s]) => s === want && ok.has(w) && [...w].filter((c, i) => c !== b[i]).length >= Math.min(n - 1, want)).map(x => x[0]), own = far.filter(w => aim.includes(w)); if (far.length) return { a: pick(own.length ? own : far), b, par: want }; }
       for (;;) { const a = pick(W), d = reach(R, a), far = [...d].filter(([w, k]) => k === want && ok.has(w) && [...w].filter((c, i) => c !== a[i]).length >= Math.min(n - 1, want)).map(x => x[0]); if (far.length) return { a, b: pick(far), par: want }; }
     },
     mount(el, z, ui) {
@@ -573,7 +579,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       }
     },
     mount(el, z, ui) {
-      const { n, num } = z, C = ['#ffc6d3', '#ffe58a', '#bfe9ff', '#d9ccff', '#ffcfa3', '#c9f0c0', '#f3c9f2', '#d8dce2']; let rects = [], a = -1, b = -1, over = false, pen = -1, hue = 0;
+      const { n, num } = z, C = MX(['#ffc6d3', '#ffe58a', '#bfe9ff', '#d9ccff', '#ffcfa3', '#c9f0c0', '#f3c9f2', '#d8dce2']); let rects = [], a = -1, b = -1, over = false, pen = -1, hue = 0;
       h(el, `<div class="pw" style="grid-template-columns:repeat(${n},1fr);--w:${n}">${num.map((v, i) => `<button data-i="${i}" aria-label="Row ${(i / n | 0) + 1}, column ${i % n + 1}${v ? ', number ' + v : ''}"></button>`).join('')}<div class="lay"></div></div><p class="left"></p><div class="btns"><button class="go ln" data-a="clear">Clear</button></div>`);
       const box = (p, q) => { const x = [p % n, q % n].sort((m, k) => m - k), y = [p / n | 0, q / n | 0].sort((m, k) => m - k), c = []; for (let j = y[0]; j <= y[1]; j++) for (let i = x[0]; i <= x[1]; i++) c.push(j * n + i); return { x: x[0], y: y[0], w: x[1] - x[0] + 1, t: y[1] - y[0] + 1, c }; }, good = q => { const m = q.c.filter(i => num[i]); return m.length === 1 && num[m[0]] === q.c.length; };
       const pct = v => v / n * 100 + '%', draw = () => { el.querySelector('.lay').innerHTML = rects.map(q => `<div class="${good(q) ? 'ok' : 'bad'}" style="left:${pct(q.x)};top:${pct(q.y)};width:${pct(q.w)};height:${pct(q.t)};--h:${C[q.hue]}"></div>`).join('') + num.map((v, i) => v ? `<b style="left:${pct(i % n)};top:${pct(i / n | 0)};width:${pct(1)};height:${pct(1)}">${v}</b>` : '').join('') + (a >= 0 ? (q => `<div class="pre" style="left:${pct(q.x)};top:${pct(q.y)};width:${pct(q.w)};height:${pct(q.t)}"><span>${q.c.length}</span></div>`)(box(a, b)) : ''); const f = rects.filter(good).reduce((s, q) => s + q.c.length, 0); el.querySelector('.left').textContent = `${f} of ${n * n} squares covered`; if (!over && f === n * n) { over = true; el.querySelector('.btns').remove(); ui.done(); } };
@@ -609,8 +615,8 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       const { W, H, dom } = z, on = new Set(z.on), n = dom.length, Art = root.CargoArt, zone = {}; z.zones.forEach((q, k) => q.c.forEach(c => zone[c] = k));
       // pos[i] = [square of the first half, square of the second], or null while in the tray. turn[i] counts quarter turns, so it always spins forward
       let pos = dom.map(() => null), turn = z.rot.slice(), sel = -1, over = false, grab = null, back = [], S = 50;
-      const C = ['#ffb3c4', '#a9d4ff', '#ffe07a', '#b4e8b8', '#cdb8ff', '#ffb984', '#9fe6e2'], hue = []; z.zones.forEach((q, k) => { const near = new Set(q.c.flatMap(c => [c % W ? c - 1 : -1, c % W < W - 1 ? c + 1 : -1, c - W, c + W]).filter(c => zone[c] !== undefined && zone[c] !== k).map(c => hue[zone[c]])); hue[k] = C.map((_, i) => (i + k) % C.length).find(i => !near.has(i)) ?? 0; });
-      const DOT = { tl: [27, 27], tr: [73, 27], ml: [27, 50], mm: [50, 50], mr: [73, 50], bl: [27, 73], br: [73, 73] }, FACE = [[], ['mm'], ['tl', 'br'], ['tl', 'mm', 'br'], ['tl', 'tr', 'bl', 'br'], ['tl', 'tr', 'mm', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr', 'bl', 'br']], half = v => `<svg viewBox="0 0 100 100" aria-hidden="true">${FACE[v].map(p => `<circle cx="${DOT[p][0]}" cy="${DOT[p][1]}" r="10"/>`).join('')}</svg>`;
+      const C = MX(['#ffb3c4', '#a9d4ff', '#ffe07a', '#b4e8b8', '#cdb8ff', '#ffb984', '#9fe6e2']), look = SN && SN.look(), hue = []; z.zones.forEach((q, k) => { const near = new Set(q.c.flatMap(c => [c % W ? c - 1 : -1, c % W < W - 1 ? c + 1 : -1, c - W, c + W]).filter(c => zone[c] !== undefined && zone[c] !== k).map(c => hue[zone[c]])); hue[k] = C.map((_, i) => (i + k) % C.length).find(i => !near.has(i)) ?? 0; });
+      const DOT = { tl: [27, 27], tr: [73, 27], ml: [27, 50], mm: [50, 50], mr: [73, 50], bl: [27, 73], br: [73, 73] }, FACE = [[], ['mm'], ['tl', 'br'], ['tl', 'mm', 'br'], ['tl', 'tr', 'bl', 'br'], ['tl', 'tr', 'mm', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr', 'bl', 'br']], half = v => `<svg viewBox="0 0 100 100" aria-hidden="true">${FACE[v].map((p, i) => look ? `<path d="${SN.SIL[look.sil]}" fill="${look.pip[i % 2]}" transform="translate(${DOT[p][0] - 14.4} ${DOT[p][1] - 14.4}) scale(1.2)"/>` : `<circle cx="${DOT[p][0]}" cy="${DOT[p][1]}" r="10"/>`).join('')}</svg>`;
       const label = q => q.t === 's' ? q.n : q.t === '<' || q.t === '>' ? q.t + q.n : q.t, edge = c => { const k = zone[c], o = [], x = c % W; for (const [bad, s] of [[x === W - 1 || zone[c + 1] !== k, '-2px 0'], [!x || zone[c - 1] !== k, '2px 0'], [zone[c - W] !== k, '0 2px'], [zone[c + W] !== k, '0 -2px']]) if (bad) o.push(`inset ${s} #0a0a0a`); return [...o, 'inset 0 0 0 .5px #0005'].join(','); };
       h(el, `<div class="dw"><div class="dz" style="grid-template-columns:repeat(${W},1fr);--w:${W};--h:${H}">${Array.from({ length: W * H }, (_, i) => on.has(i) ? `<button data-i="${i}" style="background:${C[hue[zone[i]]]};box-shadow:${edge(i)}"></button>` : '<i></i>').join('')}</div><div class="rack">${dom.map((_, i) => `<div data-r="${i}"></div>`).join('')}</div>${dom.map(([a, b], i) => `<button class="dm" data-d="${i}">${half(a)}${half(b)}</button>`).join('')}<div class="tags" aria-hidden="true">${z.zones.map((q, k) => q.t ? `<em data-z="${k}">${label(q)}</em>` : '').join('')}</div></div><div class="btns ob">${Art.tool('undo', 'Undo')}${Art.tool('new', 'Clear')}${Art.tool('hint', 'Hint')}<span><b class="hp" role="status"></b></span></div>`);
       const $ = q => el.querySelector(q), wrap = $('.dw'), board = $('.dz'), T = [...el.querySelectorAll('.dm')], cells = {}, slots = [...el.querySelectorAll('.rack div')]; el.querySelectorAll('.dz [data-i]').forEach(b => cells[b.dataset.i] = b);
@@ -657,5 +663,8 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
     return out;
   };
   return (day, favs, groups, keep = [], last = []) => { favs = favs.slice().sort(); const n = dayOf(day); let prev = []; for (let i = START; i < n; i++) prev = pickFive(iso(i), favs, groups, [], new Set(prev)); return pickFive(day, favs, groups, keep, new Set([...prev, ...last])); }; })();
-  root.Puzzles = { five, list: { keep, guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift }, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
+  const LIST = { keep, guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift };
+  Object.values(LIST).forEach((L, i) => { const c = L.color; Object.defineProperty(L, 'color', { get: () => SN ? SN.tint(c, i) : c }); });
+  Object.values(root.Gen.SKILLS).forEach((s, i) => { const c = s[1]; Object.defineProperty(s, 1, { get: () => SN ? SN.tint(c, i + 1) : c }); });
+  root.Puzzles = { five, list: LIST, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
 })(typeof window === 'undefined' ? globalThis : window);
