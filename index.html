@@ -153,7 +153,7 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .wk .wk-r{min-height:0;width:100%;grid-template-rows:repeat(2,auto)}.wk .wk-r button{height:clamp(36px,5.3dvh,50px)}
 #pz.folio>#msg{position:absolute;left:12px;right:12px;top:108px;z-index:30;margin:0 auto;width:auto;max-width:420px;min-height:0;padding:10px 16px;border-radius:12px;background:#2c2646;color:#fff;font-size:15px;line-height:1.35;box-shadow:0 6px 18px #0005;pointer-events:none;animation:wk-say 5.5s forwards}@keyframes wk-say{0%{opacity:0;transform:translateY(-8px)}4%,90%{opacity:1;transform:none}to{opacity:0;visibility:hidden}}
 .wk .wk-i{overflow-x:hidden}.wk-i>.wk-a:last-child{position:sticky;bottom:-8px;margin-bottom:-8px;padding:0 0 9px;background:#fffaf0;z-index:2}.wk-i>.wk-a:last-child:before{content:"";position:absolute;left:0;right:0;top:-9px;height:9px;background:linear-gradient(#fffaf000,#fffaf0)}.wk-w>button{min-width:0}@media(max-height:700px) and (max-aspect-ratio:1/1){.wk-b{width:min(100%,max(226px,calc(100dvh - 438px)))}#pb .wk-w button:not(.wk-x){height:30px;font-size:18px}.wk-w{margin-bottom:4px}.wk>.wk-i{margin:5px 0;padding:6px 10px}#pb .wk-i .wk-a{margin-top:5px}.wk-i>.wk-a:last-child{bottom:-6px;padding-bottom:6px}#pb .wk-a button{min-height:36px;padding:5px 12px}.wk .wk-r button{height:34px}.wk-t{margin-top:7px}}#pb button.wk-k{min-height:0;border:0;position:relative;line-height:1.45;cursor:pointer;box-shadow:0 1.5px 0 #0003}#pb button.wk-k:after{content:"";position:absolute;inset:-9px -3px}
-.wk-pop{position:absolute;z-index:20;width:max-content;max-width:min(270px,calc(100% - 8px));background:#2c2646;color:#fff;border-radius:12px;padding:10px 14px 11px;text-align:left;font-size:14.5px;line-height:1.35;box-shadow:0 6px 18px #0005;animation:wk-in .14s ease-out}.wk-pop:after{content:"";position:absolute;left:var(--a);bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#2c2646}#pb .wk-pop p{margin:4px 0 0}.wk-pop .wk-n{color:#d9cff0}.wk-pop b{display:flex;align-items:center;gap:8px;font-size:16px}.wk-pop b i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}@keyframes wk-in{from{opacity:0;transform:translateY(5px)}}
+#pb .wk-tn{float:right;width:50px;height:55px;margin:-2px -4px 2px 8px}.wk-pop{position:absolute;z-index:20;width:max-content;max-width:min(270px,calc(100% - 8px));background:#2c2646;color:#fff;border-radius:12px;padding:10px 14px 11px;text-align:left;font-size:14.5px;line-height:1.35;box-shadow:0 6px 18px #0005;animation:wk-in .14s ease-out}.wk-pop:after{content:"";position:absolute;left:var(--a);bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#2c2646}#pb .wk-pop p{margin:4px 0 0}.wk-pop .wk-n{color:#d9cff0}.wk-pop b{display:flex;align-items:center;gap:8px;font-size:16px}.wk-pop b i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}@keyframes wk-in{from{opacity:0;transform:translateY(5px)}}
 
 @media(min-width:760px) and (min-aspect-ratio:1/1){#pz.folio>#pb{max-width:1120px}.wk{display:grid;grid-template-columns:auto minmax(300px,440px);grid-template-rows:auto minmax(0,1fr) auto auto auto;column-gap:20px;justify-content:center}.wk>.wk-z{grid-area:1/2}.wk>.wk-b{grid-area:1/1/-1/2;width:min(calc(100dvh - 92px),calc(100vw - 490px),660px);align-self:start}.wk>.wk-i{grid-area:2/2}.wk>.wk-r{grid-area:3/2}.wk>.wk-t{grid-area:4/2}.wk>.foot{grid-area:5/2}#pz.folio>#msg{top:70px}}
 /* ---- holiday skins: season.js sets data-sn, the colors and the decorations ---- */
@@ -222,26 +222,27 @@ html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#p
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2026-12-30o"></script>
-<script src="dict.js?v=2026-12-30o"></script>
-<script src="library.js?v=2026-12-30o"></script>
-<script src="live.js?v=2026-12-30o"></script>
-<script src="banks.js?v=2026-12-30o"></script>
-<script src="season-data.js?v=2026-12-30o"></script>
-<script src="season.js?v=2026-12-30o"></script>
-<script src="gen.js?v=2026-12-30o"></script>
-<script src="games.js?v=2026-12-30o"></script>
-<script src="lexicon.js?v=2026-12-30o"></script>
-<script src="cargo-art.js?v=2026-12-30o"></script>
-<script src="cargo.js?v=2026-12-30o"></script>
-<script src="seats.js?v=2026-12-30o"></script>
-<script src="shelf.js?v=2026-12-30o"></script>
-<script src="lantern.js?v=2026-12-30o"></script>
-<script src="atlas.js?v=2026-12-30o"></script>
-<script src="powers.js?v=2026-12-30o"></script>
-<script src="traits.js?v=2026-12-30o"></script>
-<script src="keep.js?v=2026-12-30o"></script>
-<script src="puzzles.js?v=2026-12-30o"></script>
+<script src="words.js?v=2026-12-30p"></script>
+<script src="dict.js?v=2026-12-30p"></script>
+<script src="library.js?v=2026-12-30p"></script>
+<script src="live.js?v=2026-12-30p"></script>
+<script src="banks.js?v=2026-12-30p"></script>
+<script src="season-data.js?v=2026-12-30p"></script>
+<script src="season.js?v=2026-12-30p"></script>
+<script src="gen.js?v=2026-12-30p"></script>
+<script src="games.js?v=2026-12-30p"></script>
+<script src="lexicon.js?v=2026-12-30p"></script>
+<script src="cargo-art.js?v=2026-12-30p"></script>
+<script src="cargo.js?v=2026-12-30p"></script>
+<script src="seats.js?v=2026-12-30p"></script>
+<script src="shelf.js?v=2026-12-30p"></script>
+<script src="lantern.js?v=2026-12-30p"></script>
+<script src="atlas.js?v=2026-12-30p"></script>
+<script src="powers.js?v=2026-12-30p"></script>
+<script src="traits.js?v=2026-12-30p"></script>
+<script src="toons.js?v=2026-12-30p"></script>
+<script src="keep.js?v=2026-12-30p"></script>
+<script src="puzzles.js?v=2026-12-30p"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -425,7 +426,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-30o';let newer='',asked=0;
+const BUILD='2026-12-30p';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}

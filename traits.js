@@ -89,7 +89,7 @@ spider:pn|Has eight legs and a plan.
 moth:xu|Here for the lamp.
 fly:qp|Lands on your lunch.
 wasp:nq|A bee with no hobbies.
-beetle:xw|The band was better.
+beetle:gw|The band was better.
 butterfly:qa|Used to be a real slowpoke.
 cricket:cs|Awkward silence.
 worm:xt|Too late for the bird.
@@ -127,18 +127,18 @@ lemon:hp|Life gave you this.
 apple:eg|Keeps the doctor away.
 peach:ea|Fuzzy but firm.
 pear:ea|Comes in twos.
-grape:qe|Has a lot to wine about.
+grape:eh|Has a lot to wine about.
 cherry:ea|Goes on top.
 potato:wo|Lives on the couch.
 carrot:re|Not the stick.
 corn:ec|All ears.
 bean:qh|Cool.
-bacon:ue|Saved by it.
+bacon:eu|Saved by it.
 steak:be|High.
 jelly:sk|Wobbles, wins.
 honey:se|Sweet, and very slow.
 sugar:qa|You will regret this at bedtime.
-salt:ps|Takes everything with a grain.
+salt:op|Takes everything with a grain.
 mustard:uh|Cuts it.
 milk:eg|Good for bones, bad for blots.
 soda:hq|Someone shook it.
@@ -179,7 +179,7 @@ bucket:hw|Kick it.
 broom:kq|Sweeps the page.
 mop:hk|Cleans up nicely.
 sponge:he|Soaks it all up.
-soap:es|Slippery customer.
+soap:he|Slippery customer.
 towel:we|Never throws itself in.
 needle:rq|Quits the haystack.
 button:ca|Do not press it.
@@ -189,7 +189,7 @@ boot:kb|Gives you itself.
 glove:gk|The gauntlet, but warmer.
 scarf:se|Around your neck of the woods.
 shirt:wa|Lost it once.
-dress:aw|To kill.
+dress:ga|To kill.
 pants:qw|One leg at a time.
 crown:am|Heavy.
 ring:mc|One to rule this row.
@@ -218,7 +218,7 @@ tower:rw|Leans a little.
 farm:te|Had some animals. E, I, E, I, O.
 garden:ea|Gnomes on duty.
 tree:tw|Makes like itself, and stays.
-leaf:qe|Turns over a new one.
+leaf:te|Turns over a new one.
 flower:ea|Loves you. Loves you not.
 rose:re|Has thorns, has feelings.
 daisy:eq|Fresh as itself.
@@ -255,7 +255,7 @@ sunday:es|Scaries included.
 birthday:am|Older, not wiser.
 wedding:ea|Something borrowed, something ink.
 party:yn|The neighbors will complain.
-holiday:ea|Out of office.
+holiday:se|Out of office.
 job:sm|Somebody has to do it.
 meeting:sp|Could have been an email.
 email:cq|Per my last one.
@@ -267,7 +267,7 @@ virus:pc|Went viral.
 bug:pq|It is a feature.
 battery:cq|One percent left.
 camera:ca|Say cheese.
-movie:as|No talking.
+movie:ya|No talking.
 radio:yc|Killed by video.
 piano:yk|Falls from above.
 violin:ys|World's smallest, playing for the blots.
@@ -281,14 +281,14 @@ game:qa|You just lost it.
 chess:rg|Thinking.
 ball:kh|Dropped it.
 kite:rq|Highly strung.
-doll:sp|It blinked.
+doll:zp|It blinked.
 toy:qe|Batteries not included.
 balloon:hk|Pop goes the blot.
 bubble:hs|About to burst.
 trophy:am|For participation.
-baker:ue|Kneads this job.
-chef:ur|Kiss accordingly.
-cook:ue|Too many spoil it.
+baker:eu|Kneads this job.
+chef:er|Kiss accordingly.
+cook:eu|Too many spoil it.
 farmer:tg|Outstanding in the field.
 pilot:rq|This is your captain speaking.
 sailor:hg|Swears by it.
@@ -323,7 +323,7 @@ grandpa:ks|Back in its day, uphill both ways.
 aunt:eh|You have grown.
 uncle:bh|Make him say it.
 nose:qp|Knows.
-hand:og|Talk to it.
+hand:gb|Talk to it.
 foot:kq|Put down.
 toe:qb|Found the table leg.
 eye:ra|For an eye.
@@ -350,13 +350,13 @@ fart:ph|Silent. Deadly.
 burp:hp|Excuse me.
 poop:ph|It happens.
 butt:kw|No ifs.
-quiz:cr|Pop.
+quiz:zc|Pop.
 zoo:bq|It is one in here.
-jazz:aq|The wrong notes are on purpose.
+jazz:ya|The wrong notes are on purpose.
 map:rt|You are here.
 pen:rc|Mightier.
 paper:tw|Beats rock.
 letter:cr|Silent K.
 word:ca|Spread it.
 nothing:wq|Is impossible.
-end:br|Not yet.`};
+end:xr|Not yet.`};
