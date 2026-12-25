@@ -7,7 +7,7 @@ lines:`magnet:oc|Attractive personality.|pull
 mirror:ac|You again.|copy
 clock:sa|Time out.|stop
 echo:cs|Echo. Echo.|twice
-ghost:sa|Boo.|hide
+ghost:za|Boo.|hide
 phoenix:ue|Not worried about any of this.|rise
 vampire:be|Bites and feels better.|bite
 bomb:uh|Handle with care.|boom
@@ -23,18 +23,18 @@ dice:qm|Feeling lucky?|luck
 snowball:sh|It starts small.|grow
 rumor:pc|Gets bigger every time.|grow
 avalanche:sk|Down it comes.|grow
-espresso:qh|Tiny cup, big plans.|wake
-coffee:qh|Now everybody is awake.|wake
-alarm:cq|Five more minutes? No.|wake
+espresso:yq|Tiny cup, big plans.|wake
+coffee:yq|Now everybody is awake.|wake
+alarm:zy|Five more minutes? No.|wake
 trampoline:kq|Returns to sender.|toss
 catapult:kr|One way trip.|toss
 volcano:uh|Has been holding it in.|boom
 laser:ru|Pew.|drill
-acid:pu|Reads the label. Eats the label.|drill
-opener:rb|Nothing stays shut.|drill
+acid:xp|Reads the label. Eats the label.|drill
+opener:xb|Nothing stays shut.|drill
 boomerang:kr|Comes back for more.|twice
-twins:qb|Finish each other's sentences.|twice
-twin:qb|Often blamed for the other one.|twice
+twins:nb|Finish each other's sentences.|twice
+twin:nb|Often blamed for the other one.|twice
 shadow:sr|Always behind you.|hide
 spy:rq|You did not see this.|hide
 chameleon:qs|Is it even there?|hide
@@ -46,15 +46,15 @@ parrot:qa|What did you say? What did you say?|copy
 copycat:qa|Copycat.|copy
 snooze:sa|Just a moment.|stop
 freezer:sw|Chill.|stop
-siren:ca|Everybody hears it.|wake
-zipper:qw|Stuck again.
-ant:qt|Carries fifty times its excuses.
+siren:zc|Everybody hears it.|wake
+zipper:xw|Stuck again.
+ant:nt|Carries fifty times its excuses.
 bat:qb|Hangs around.
 cow:wk|Moo-ves for nobody.
 pig:pe|Rolls in it, enjoys it.
 hen:qe|Counts them after they hatch.
 fox:qm|Already in the henhouse.
-rat:pq|Smells itself.
+rat:xp|Smells itself.
 dog:gb|Good boy.
 puppy:qe|Too cute to attack. Almost.
 kitten:qe|All claws, no plan.
@@ -85,14 +85,14 @@ eel:cq|Shockingly good.
 fish:hq|Out of water, still trying.
 snail:sw|It will get there.
 slug:sp|A snail with no savings.
-spider:sp|Has eight legs and a plan.
-moth:qu|Here for the lamp.
+spider:pn|Has eight legs and a plan.
+moth:xu|Here for the lamp.
 fly:qp|Lands on your lunch.
-wasp:qp|A bee with no hobbies.
-beetle:wq|The band was better.
+wasp:nq|A bee with no hobbies.
+beetle:xw|The band was better.
 butterfly:qa|Used to be a real slowpoke.
 cricket:cs|Awkward silence.
-worm:pt|Too late for the bird.
+worm:xt|Too late for the bird.
 dolphin:hq|Smarter than it lets on.
 walrus:wh|Mustache first.
 seal:kh|Of approval.
@@ -121,7 +121,7 @@ donut:em|Missing something in the middle.
 cookie:eq|Accepts you.
 candy:qe|Do not take it from strangers.
 pie:eh|Easy as.
-popcorn:hq|Jumps when it gets hot.
+popcorn:nh|Jumps when it gets hot.
 pickle:ep|In one.
 lemon:hp|Life gave you this.
 apple:eg|Keeps the doctor away.
@@ -168,7 +168,7 @@ wall:wg|Talks to nobody.
 fence:wr|Good neighbors, apparently.
 key:mr|Always in the last place you look.
 lock:ws|Nope.
-bell:ka|Rings one.
+bell:zc|Rings one.
 rope:sk|Knows it.
 chain:cs|Only as strong as its weakest link.
 nail:rk|Hit on the head.
@@ -254,7 +254,7 @@ friday:qa|Finally.
 sunday:es|Scaries included.
 birthday:am|Older, not wiser.
 wedding:ea|Something borrowed, something ink.
-party:ah|The neighbors will complain.
+party:yn|The neighbors will complain.
 holiday:ea|Out of office.
 job:sm|Somebody has to do it.
 meeting:sp|Could have been an email.
@@ -268,12 +268,12 @@ bug:pq|It is a feature.
 battery:cq|One percent left.
 camera:ca|Say cheese.
 movie:as|No talking.
-radio:cr|Killed by video.
-piano:kh|Falls from above.
-violin:rs|World's smallest, playing for the blots.
-song:ac|Stuck in your head now.
-dance:qa|Nobody is watching.
-joke:hk|You had to be there.
+radio:yc|Killed by video.
+piano:yk|Falls from above.
+violin:ys|World's smallest, playing for the blots.
+song:ya|Stuck in your head now.
+dance:yq|Nobody is watching.
+joke:zk|You had to be there.
 pun:cp|Fully intended.
 riddle:cs|What has a tower and four letters?
 puzzle:sc|One piece missing.
@@ -295,8 +295,8 @@ sailor:hg|Swears by it.
 soldier:gr|Reporting.
 judge:kg|Order. Order.
 lawyer:cm|Objects.
-dentist:rp|Have you been flossing?
-barber:rq|A little off the top.
+dentist:xe|Have you been flossing?
+barber:xq|A little off the top.
 artist:ah|Suffers beautifully.
 poet:ac|Knows it.
 writer:rs|Blocked.
