@@ -180,6 +180,8 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .wk-i h4{font:700 13.5px/1 Figtree,sans-serif;color:#574f73;margin:12px 4px 0}.wk-i h4+.wk-ml{margin-top:2px}
 @media(max-height:700px){.wk-up>.wk-i{padding:10px 12px!important}.wk-mw{margin-top:8px;padding:8px 10px 10px}#pb .wk-mr{min-height:50px;padding:4px}.wk-i h4{margin-top:8px}.wk-ml{margin-top:4px}}
 @media(min-width:760px) and (min-aspect-ratio:1/1){.wk-up>.wk-b{visibility:visible}.wk-up>.wk-i{position:relative;inset:auto;grid-area:2/2/6/3}}
+/* Swiping down in a game or puzzle must not refresh the page. The home screen still can */
+html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#play,#pz{overscroll-behavior:none}
 </style></head><body>
 <div class="sn-l" id="sn-far" aria-hidden="true"></div><div class="sn-l" id="sn-near" aria-hidden="true"></div>
 <main id="home"><div class="sn-g" aria-hidden="true"></div>
@@ -202,25 +204,25 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2026-12-30d"></script>
-<script src="dict.js?v=2026-12-30d"></script>
-<script src="library.js?v=2026-12-30d"></script>
-<script src="live.js?v=2026-12-30d"></script>
-<script src="banks.js?v=2026-12-30d"></script>
-<script src="season-data.js?v=2026-12-30d"></script>
-<script src="season.js?v=2026-12-30d"></script>
-<script src="gen.js?v=2026-12-30d"></script>
-<script src="games.js?v=2026-12-30d"></script>
-<script src="lexicon.js?v=2026-12-30d"></script>
-<script src="cargo-art.js?v=2026-12-30d"></script>
-<script src="cargo.js?v=2026-12-30d"></script>
-<script src="seats.js?v=2026-12-30d"></script>
-<script src="shelf.js?v=2026-12-30d"></script>
-<script src="lantern.js?v=2026-12-30d"></script>
-<script src="powers.js?v=2026-12-30d"></script>
-<script src="traits.js?v=2026-12-30d"></script>
-<script src="keep.js?v=2026-12-30d"></script>
-<script src="puzzles.js?v=2026-12-30d"></script>
+<script src="words.js?v=2026-12-30e"></script>
+<script src="dict.js?v=2026-12-30e"></script>
+<script src="library.js?v=2026-12-30e"></script>
+<script src="live.js?v=2026-12-30e"></script>
+<script src="banks.js?v=2026-12-30e"></script>
+<script src="season-data.js?v=2026-12-30e"></script>
+<script src="season.js?v=2026-12-30e"></script>
+<script src="gen.js?v=2026-12-30e"></script>
+<script src="games.js?v=2026-12-30e"></script>
+<script src="lexicon.js?v=2026-12-30e"></script>
+<script src="cargo-art.js?v=2026-12-30e"></script>
+<script src="cargo.js?v=2026-12-30e"></script>
+<script src="seats.js?v=2026-12-30e"></script>
+<script src="shelf.js?v=2026-12-30e"></script>
+<script src="lantern.js?v=2026-12-30e"></script>
+<script src="powers.js?v=2026-12-30e"></script>
+<script src="traits.js?v=2026-12-30e"></script>
+<script src="keep.js?v=2026-12-30e"></script>
+<script src="puzzles.js?v=2026-12-30e"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -374,8 +376,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('keydown',e=>{if($('play').hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape')return $('veil')?resume():G?.q?pause():close();const n=+e.key;if(n>=1&&!stage.hidden&&G?.q?.kind==='opts')stage.querySelectorAll('.opts [data-o]')[n-1]?.click()});
 /* ---- longer puzzles: one per day, any past day, or random ---- */
 let P=null;const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),shift=(d,n)=>{const [y,m,k]=d.split('-').map(Number),x=new Date(y,m-1,k+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+/* Remembers what is open, so a refresh comes back to it instead of the home screen */
+const stay=o=>{try{o?sessionStorage.setItem('ss.at',JSON.stringify({...o,day:today()})):sessionStorage.removeItem('ss.at')}catch(e){}};
+const comeBack=()=>{let o;try{o=JSON.parse(sessionStorage.getItem('ss.at'))}catch(e){}stay();if(!o||o.day!==today()||!PL[o.id])return;try{if(o.map)openMap(o.id);else openPz(o.id,o.date,o.stop,o.date||o.stop?undefined:{seed:o.seed,lv:o.lv,word:o.word,back:1})}catch(e){closePz()}};
+/* Some browsers refresh on a downward swipe whatever the styles say, so a swipe with nothing left to scroll is stopped here too */
+let ty=0,tx0=0;addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx0=e.touches[0].clientX},{passive:true});
+addEventListener('touchmove',e=>{if(!$('home').hidden||e.touches.length>1||!e.cancelable)return;const d=e.touches[0].clientY-ty;if(d<=0||d<Math.abs(e.touches[0].clientX-tx0))return;for(let n=e.target;n&&n.nodeType===1;n=n.parentElement)if(n.scrollTop>0)return;e.preventDefault()},{passive:false});
 function openPz(id,date,stop,redo){document.querySelector('#pz>.pznext')?.remove();const L=Puzzles.list[id],rnd=!date,seed=redo?redo.seed:rnd?String(Math.random()):date,[y,m,k]=(date||today()).split('-').map(Number),lv=redo&&redo.word?redo.word.length<5?2:redo.word.length<6?3:redo.word.length<8?4:5:redo?redo.lv:rnd?1+Math.floor(Math.random()*5):[5,1,2,2,3,4,5][new Date(y,m-1,k).getDay()];
-  P={id,date,stop,secs:0,miss:0,over:false,hold:false,logged:!!redo&&!redo.word};$('pr').textContent=L.wordy?'New page':'New random';$('home').hidden=true;$('pz').hidden=false;$('pz').scrollTop=0;$('pz').className=(L.theme?'themed '+L.theme:L.steady?'steady':'')+(stop?' onj':'');$('jd').hidden=!stop;$('pj').hidden=!L.journey;$('pr').hidden=!!L.journey;if(stop){const J=L.journey;$('jt').innerHTML=`Stop ${stop}<small>${J.name(stop)}</small>`;$('jp').disabled=stop<2;$('jn').disabled=!S.jr[stop]}L.theme?$('pz').style.removeProperty('--c'):$('pz').style.setProperty('--c',L.color);$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));$('pd').value=date||'';$('pd').max=today();$('px').disabled=rnd||date>=today();$('pp').disabled=rnd;$('pt').textContent='0:00';
+  P={id,date,stop,secs:0,miss:0,over:false,hold:false,logged:!!redo&&!redo.word&&!redo.back};stay({id,date,stop,seed,lv,word:redo?.word});$('pr').textContent=L.wordy?'New page':'New random';$('home').hidden=true;$('pz').hidden=false;$('pz').scrollTop=0;$('pz').className=(L.theme?'themed '+L.theme:L.steady?'steady':'')+(stop?' onj':'');$('jd').hidden=!stop;$('pj').hidden=!L.journey;$('pr').hidden=!!L.journey;if(stop){const J=L.journey;$('jt').innerHTML=`Stop ${stop}<small>${J.name(stop)}</small>`;$('jp').disabled=stop<2;$('jn').disabled=!S.jr[stop]}L.theme?$('pz').style.removeProperty('--c'):$('pz').style.setProperty('--c',L.color);$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));$('pd').value=date||'';$('pd').max=today();$('px').disabled=rnd||date>=today();$('pp').disabled=rnd;$('pt').textContent='0:00';
   $('msg').textContent=date&&S.p[id]?.[date]?'You solved this one in '+mmss(S.p[id][date])+'.':stop&&L.journey.tip(stop)||L.how;$('ph').hidden=false;const el=document.createElement('div');$('pb').replaceChildren(el);const me=P;
   /* over: finished. hold: the goal is met and the clock stops, but there is more to play */
   const row=()=>{const b=document.createElement('div');b.className='btns';b.style.marginTop='16px';return b},log=()=>{if(date&&!me.logged){(S.p[id]=S.p[id]||{})[date]=S.p[id][date]?Math.min(S.p[id][date],me.secs||1):me.secs||1;if(date===today()&&five().every(k=>got(k,date)))S.full[date]=1;save()}if(!me.logged)Season.cheer();me.logged=true};
@@ -385,10 +393,10 @@ function openPz(id,date,stop,redo){document.querySelector('#pz>.pznext')?.remove
   P.api=L.mount(el,stop?L.journey.make(stop,Puzzles.seeded('journey'+stop)):L.make(Puzzles.seeded(id+seed),lv,date),{word:redo?.word||'',open:w=>w?openPz(id,'',undefined,{seed:'word '+w,word:w}):openPz(id),time:()=>me.secs,say:t=>{$('msg').textContent='';if(t){void $('msg').offsetWidth;$('msg').textContent=t}},day:d=>openPz(id,d),today,miss:()=>me.miss++,keys:(box,fn)=>{me.key=fn;box.className='kb';box.innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm⌫'].map(r=>`<div>${[...r].map(c=>`<button data-key="${c}" aria-label="${c==='⌫'?'Delete':c}">${c.toUpperCase()}</button>`).join('')}</div>`).join('');box.onclick=e=>{const b=e.target.closest('[data-key]');if(b&&!me.over)fn(b.dataset.key)}},
     goal:(x,o={})=>{if(me.over)return;const first=!me.logged;if(o.quiet)me.logged=true;else log();rest(o.quiet?'':first?o.first?o.first(mmss(me.secs)):`Solved in ${mmss(me.secs)}, ${x}.`.replace(/([.!])\.$/,'$1'):o.again||x,o.live)},resume:()=>{me.hold=false;$('ph').hidden=false;me.foot?.remove();$('pz').classList.remove('fin')},
     done:(x,q)=>{if(me.over)return;if(me.hold){me.over=true;$('ph').hidden=true;$('msg').textContent=x;return}if(stop){Season.cheer();me.stars=!q?1:q.n<=q.best?q.helped?2:3:q.n<=q.best+2?2:1;S.jr[stop]=Math.max(S.jr[stop]||0,me.stars);save();return end(q?q.n<=q.best?q.helped?`${q.n} crossings, with a little help. No hints earns three stars.`:`${q.n} crossings, the fewest possible!`:`${q.n} crossings. Three stars takes ${q.best}.`:'Solved.')}log();end(`Solved in ${mmss(me.secs)}${x?', '+x:''}.`,q)},lost:more=>more?rest('Out of tries. The answer is shown.'):end('Out of tries. The answer is shown.')});if(P.api.secs)$('pt').textContent=mmss(P.secs=P.api.secs)}
-function openMap(id){document.querySelector('#pz>.pznext')?.remove();const L=PL[id];P={id,map:true,over:true,secs:0,api:{}};$('home').hidden=true;$('pz').hidden=false;$('pz').className='themed onj '+L.theme;$('pz').style.removeProperty('--c');$('jd').hidden=true;$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));const t=Object.values(S.jr).reduce((a,b)=>a+b,0);$('pt').textContent='★ '+t;$('msg').textContent=S.jr[1]?'':'Ten chapters, sixty stops. Each chapter brings something new.';const el=document.createElement('div');$('pb').replaceChildren(el);$('pz').scrollTop=0;L.journey.map(el,S.jr,n=>n==='day'?openPz(id,today()):n==='any'?openPz(id):openPz(id,'',n))}
+function openMap(id){document.querySelector('#pz>.pznext')?.remove();const L=PL[id];P={id,map:true,over:true,secs:0,api:{}};stay({id,map:true});$('home').hidden=true;$('pz').hidden=false;$('pz').className='themed onj '+L.theme;$('pz').style.removeProperty('--c');$('jd').hidden=true;$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));const t=Object.values(S.jr).reduce((a,b)=>a+b,0);$('pt').textContent='★ '+t;$('msg').textContent=S.jr[1]?'':'Ten chapters, sixty stops. Each chapter brings something new.';const el=document.createElement('div');$('pb').replaceChildren(el);$('pz').scrollTop=0;L.journey.map(el,S.jr,n=>n==='day'?openPz(id,today()):n==='any'?openPz(id):openPz(id,'',n))}
 /* A shared Word Keep link, like #keep-dragon, opens that word's page */
 const linked=()=>{const m=/^#keep-([a-z]{3,20})$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openPz('keep','',undefined,{seed:'word '+m[1],word:m[1]})};addEventListener('hashchange',linked);addEventListener('load',()=>setTimeout(linked,0));
-function closePz(){P=null;$('pz').hidden=true;$('home').hidden=false;home()}
+function closePz(){P=null;stay();$('pz').hidden=true;$('home').hidden=false;home()}
 setInterval(()=>{if(P&&!P.over&&!P.hold&&!document.hidden){P.secs++;$('pt').textContent=mmss(P.secs)}},1000);
 $('pq').onclick=()=>P.stop?openMap(P.id):closePz();$('pj').onclick=$('jm').onclick=()=>openMap(P.id);$('jp').onclick=()=>openPz(P.id,'',P.stop-1);$('jn').onclick=()=>openPz(P.id,'',P.stop+1);$('pf').onclick=()=>{star(P.id);$('pf').setAttribute('aria-pressed',isFav(P.id))};$('pr').onclick=()=>P.api.fresh?P.api.fresh():openPz(P.id);$('ph').onclick=()=>{if(!P.over)P.api.hint()};$('pp').onclick=()=>openPz(P.id,shift(P.date,-1));$('px').onclick=()=>openPz(P.id,shift(P.date,1));$('pd').onchange=e=>{const v=e.target.value;if(v&&v<=today())openPz(P.id,v)};
 addEventListener('keydown',e=>{if(!P||P.over||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;if(e.key==='Escape')return closePz();if(e.key==='Enter'&&P.api.enter&&(e.target.tagName!=='BUTTON'||e.target.closest('.rc,.hb,.kb,.fy'))){e.preventDefault();return P.api.enter()}if(P.api.press&&P.api.press(e.key)){e.preventDefault();return}if(P.key){if(/^[a-z]$/i.test(e.key)){e.preventDefault();P.key(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();P.key('⌫')}}});
@@ -398,7 +406,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-30d';let newer='',asked=0;
+const BUILD='2026-12-30e';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -411,6 +419,6 @@ if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.servi
 new MutationObserver(()=>{try{const away=$('home').hidden;if(away&&!history.state?.away)history.pushState({away:1},'');else if(!away&&history.state?.away)history.back()}catch(e){}}).observe($('home'),{attributes:true,attributeFilter:['hidden']});
 addEventListener('popstate',()=>{if($('home').hidden&&!history.state?.away){if(P)closePz();else close()}});
 try{if(history.state?.away)history.replaceState(null,'')}catch(e){}
-Season.apply();home();
+Season.apply();home();comeBack();
 }</script>
 </body></html>
