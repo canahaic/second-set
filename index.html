@@ -182,6 +182,24 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 @media(min-width:760px) and (min-aspect-ratio:1/1){.wk-up>.wk-b{visibility:visible}.wk-up>.wk-i{position:relative;inset:auto;grid-area:2/2/6/3}}
 /* Swiping down in a game or puzzle must not refresh the page. The home screen still can */
 html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#play,#pz{overscroll-behavior:none}
+.wk [data-u]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.wk-w.sort [data-u]{transition:transform .13s;animation:none}.wk-w.sort .held{transition:none;z-index:3;position:relative;box-shadow:0 8px 14px #0004}
+.wk-mvh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wk-mvh h3{margin:0 4px 0 0}.wk-mvh .wk-k{margin:0}
+.wk-sh{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 4px}#pb .wk-sh button{background:#f7ebcb;border-radius:9px;padding:4px 2px 5px;display:grid;justify-items:center;align-content:start;color:#2c2646;line-height:1.2;min-height:0;box-shadow:none;min-width:0}.wk-sh small{font-size:12.5px;font-weight:600;color:#574f73}.wk-sh b{font:800 18px/1.15 Figtree,sans-serif;font-variant-numeric:tabular-nums}.wk-sh b i{font-style:normal;font-size:12px;font-weight:600}.wk-sh em{font-style:normal;font-size:13px;font-weight:600;color:#6f678a;font-variant-numeric:tabular-nums}#pb .wk-sh .up{background:#d9ecd0}.wk-sh .up em{color:#22643a;font-weight:800}#pb .wk-sh .dn{background:#f8d8d2}.wk-sh .dn em{color:#a02a33;font-weight:800}
+/* Terms that explain themselves */
+#pb .wk-kw{display:inline;background:none;padding:0;min-height:0;border-radius:0;font:inherit;font-weight:700;color:#2c2646;text-decoration:underline dotted 1.5px #b5505c;text-underline-offset:3px;position:relative;box-shadow:none}#pb .wk-kw:after{content:"";position:absolute;inset:-9px -4px}
+.wk-gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#pb .wk-gl button{background:#f3e3ba;color:#2c2646;border-radius:99px;padding:5px 12px;min-height:34px;font-weight:700;font-size:14px;box-shadow:none}
+/* The tower card */
+#pb .wk-cd .wk-ex .wk-lw{margin:0;font-size:14px}#pb .wk-cd .wk-lw li{padding:1px 6px;line-height:1.35;grid-template-columns:92px 1fr 52px}#pb .wk-cd .wk-lw li:has(em){grid-template-columns:92px 1fr}#pb .wk-cd .wk-lw em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}#pb .wk-cd .wk-lw+.wk-n{margin-top:3px;font-size:13.5px}
+.wk>.wk-i.wk-cd{display:flex;flex-direction:column;overflow:hidden;padding:8px 10px}
+.wk-ch{display:flex;align-items:center;gap:8px;flex:none}.wk-ch>i{font:800 18px/28px Georgia,serif;width:28px;height:28px;border-radius:7px;text-align:center;flex:none}.wk-ch h3{flex:1;min-width:0;margin:0!important;font-size:18px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pb .wk-ch button{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:#f3e3ba;display:grid;place-items:center;position:relative}#pb .wk-ch button:after{content:"";position:absolute;inset:-6px}.wk-ch svg{width:15px;height:15px;fill:none;stroke:#2c2646;stroke-width:3;stroke-linecap:round}
+.wk-cd .wk-sh{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;flex:none;margin:6px 0 0}.wk-cd .wk-sh svg{width:14px;height:14px;vertical-align:-1px}#pb .wk-cd .wk-sh [aria-expanded=true]{background:#2c2646;color:#fff}.wk-sh [aria-expanded=true] small{color:#e4dcf2}
+.wk-ex{flex:1 1 0;min-height:0;margin-top:7px;color:#2c2646}#pb .wk-ex p{margin:0 0 5px;font-size:14px;line-height:1.35}.wk-ex .wk-k{margin-right:3px;padding-top:0;padding-bottom:0}.wk-ex p>i{color:#574f73}
+#pb .wk-ex h4{margin:0 0 4px;font:700 15.5px/1.3 Figtree,sans-serif;color:#2c2646}#pb .wk-ex h4 button{background:none;padding:0 8px 0 0;min-height:0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:3px;position:relative;box-shadow:none}#pb .wk-ex h4 button:after{content:"";position:absolute;inset:-7px -8px}.wk-ex h4 svg{width:18px;height:18px;fill:none;stroke:#b5505c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-left:-4px}
+.wk-ti{display:grid;grid-template-columns:1fr 1fr;gap:5px}#pb .wk-ti button{display:flex;align-items:center;gap:7px;min-height:0;height:34px;padding:0 6px 0 4px;background:#faf1da;border-radius:9px;text-align:left;box-shadow:none;min-width:0;color:#2c2646}.wk-ti i{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center}.wk-ti span{display:grid;min-width:0;line-height:1.15}.wk-ti b,.wk-ti small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk-ti b{font-size:14px;font-weight:700}.wk-ti small{font-size:12px;font-weight:500;color:#574f73}#pb .wk-ti .mt{background:none;box-shadow:inset 0 0 0 1.5px #dccfa8}.wk-ti .mt b{color:#574f73}
+.wk-2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-bottom:5px}.wk-2c span{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;line-height:1.3;padding:2px 0;border-bottom:1px solid #eee1bf;white-space:nowrap}.wk-2c b{font-weight:800;font-variant-numeric:tabular-nums}
+.wk-pl{display:flex;flex-wrap:wrap;gap:4px 5px;margin-bottom:4px}.wk-pl span{background:#e9e3f3;border-radius:99px;padding:2px 9px;font-size:13px;line-height:1.35}.wk-pl b{font-weight:800}
+#pb .wk-i.wk-cd>.wk-a{position:static;flex:none;margin:6px 0 0;padding:0;flex-wrap:nowrap}.wk-i.wk-cd>.wk-a:before{display:none}#pb .wk-cd .wk-a button{min-height:36px;padding:4px 13px}#pb .wk-a [aria-expanded=true]{background:#2c2646;color:#fff}#pb .wk-a .wk-rd{margin-left:auto;background:none;color:#a02a33;box-shadow:inset 0 0 0 2px #d9a19b}
+@media(max-height:700px){.wk-gl{gap:5px;margin-top:6px}#pb .wk-gl button{min-height:29px;padding:3px 10px;font-size:13.5px}.wk-m{font-size:13.5px;line-height:1.3}#pb .wk-i.wk-m ul{gap:2px}.wk>.wk-i.wk-cd{padding:6px 10px}#pb .wk-cd .wk-sh button{padding:2px 2px 3px}.wk-ex{margin-top:5px}.wk-cd .wk-sh{margin-top:4px}.wk-ti{gap:4px}#pb .wk-ex p{margin-bottom:3px;font-size:13.5px}#pb .wk-cd .wk-a button{min-height:34px}#pb .wk-i.wk-cd>.wk-a{margin-top:5px}.wk-2c span{padding:1px 0}#pb .wk-ex h4{margin-bottom:2px}}@media(min-height:760px){#pb .wk-ti button{height:40px}.wk-ti i{width:30px;height:30px}.wk-ti b{font-size:14.5px}.wk-ti small{font-size:12.5px}#pb .wk-ex p{font-size:14.5px;margin-bottom:7px}}
 </style></head><body>
 <div class="sn-l" id="sn-far" aria-hidden="true"></div><div class="sn-l" id="sn-near" aria-hidden="true"></div>
 <main id="home"><div class="sn-g" aria-hidden="true"></div>
@@ -204,25 +222,25 @@ html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#p
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2026-12-30e"></script>
-<script src="dict.js?v=2026-12-30e"></script>
-<script src="library.js?v=2026-12-30e"></script>
-<script src="live.js?v=2026-12-30e"></script>
-<script src="banks.js?v=2026-12-30e"></script>
-<script src="season-data.js?v=2026-12-30e"></script>
-<script src="season.js?v=2026-12-30e"></script>
-<script src="gen.js?v=2026-12-30e"></script>
-<script src="games.js?v=2026-12-30e"></script>
-<script src="lexicon.js?v=2026-12-30e"></script>
-<script src="cargo-art.js?v=2026-12-30e"></script>
-<script src="cargo.js?v=2026-12-30e"></script>
-<script src="seats.js?v=2026-12-30e"></script>
-<script src="shelf.js?v=2026-12-30e"></script>
-<script src="lantern.js?v=2026-12-30e"></script>
-<script src="powers.js?v=2026-12-30e"></script>
-<script src="traits.js?v=2026-12-30e"></script>
-<script src="keep.js?v=2026-12-30e"></script>
-<script src="puzzles.js?v=2026-12-30e"></script>
+<script src="words.js?v=2026-12-30g"></script>
+<script src="dict.js?v=2026-12-30g"></script>
+<script src="library.js?v=2026-12-30g"></script>
+<script src="live.js?v=2026-12-30g"></script>
+<script src="banks.js?v=2026-12-30g"></script>
+<script src="season-data.js?v=2026-12-30g"></script>
+<script src="season.js?v=2026-12-30g"></script>
+<script src="gen.js?v=2026-12-30g"></script>
+<script src="games.js?v=2026-12-30g"></script>
+<script src="lexicon.js?v=2026-12-30g"></script>
+<script src="cargo-art.js?v=2026-12-30g"></script>
+<script src="cargo.js?v=2026-12-30g"></script>
+<script src="seats.js?v=2026-12-30g"></script>
+<script src="shelf.js?v=2026-12-30g"></script>
+<script src="lantern.js?v=2026-12-30g"></script>
+<script src="powers.js?v=2026-12-30g"></script>
+<script src="traits.js?v=2026-12-30g"></script>
+<script src="keep.js?v=2026-12-30g"></script>
+<script src="puzzles.js?v=2026-12-30g"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -406,7 +424,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-30e';let newer='',asked=0;
+const BUILD='2026-12-30g';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
