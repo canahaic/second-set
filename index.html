@@ -182,7 +182,7 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 @media(min-width:760px) and (min-aspect-ratio:1/1){.wk-up>.wk-b{visibility:visible}.wk-up>.wk-i{position:relative;inset:auto;grid-area:2/2/6/3}}
 /* Swiping down in a game or puzzle must not refresh the page. The home screen still can */
 html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#play,#pz{overscroll-behavior:none}
-.wk [data-u]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.wk-w.sort [data-u]{transition:transform .13s;animation:none}.wk-w.sort .held{transition:none;z-index:3;position:relative;box-shadow:0 8px 14px #0004}
+@media(max-height:700px){.wk .wk-xc{display:none}}.wk [data-c]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.wk [data-u]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.wk-w.sort [data-u]{transition:transform .13s;animation:none}.wk-w.sort .held{transition:none;z-index:3;position:relative;box-shadow:0 8px 14px #0004}
 .wk-mvh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wk-mvh h3{margin:0 4px 0 0}.wk-mvh .wk-k{margin:0}
 .wk-sh{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 4px}#pb .wk-sh button{background:#f7ebcb;border-radius:9px;padding:4px 2px 5px;display:grid;justify-items:center;align-content:start;color:#2c2646;line-height:1.2;min-height:0;box-shadow:none;min-width:0}.wk-sh small{font-size:12.5px;font-weight:600;color:#574f73}.wk-sh b{font:800 18px/1.15 Figtree,sans-serif;font-variant-numeric:tabular-nums}.wk-sh b i{font-style:normal;font-size:12px;font-weight:600}.wk-sh em{font-style:normal;font-size:13px;font-weight:600;color:#6f678a;font-variant-numeric:tabular-nums}#pb .wk-sh .up{background:#d9ecd0}.wk-sh .up em{color:#22643a;font-weight:800}#pb .wk-sh .dn{background:#f8d8d2}.wk-sh .dn em{color:#a02a33;font-weight:800}
 .wk-ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -278,27 +278,27 @@ html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#p
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2026-12-31a"></script>
-<script src="dict.js?v=2026-12-31a"></script>
-<script src="library.js?v=2026-12-31a"></script>
-<script src="live.js?v=2026-12-31a"></script>
-<script src="banks.js?v=2026-12-31a"></script>
-<script src="season-data.js?v=2026-12-31a"></script>
-<script src="season.js?v=2026-12-31a"></script>
-<script src="gen.js?v=2026-12-31a"></script>
-<script src="games.js?v=2026-12-31a"></script>
-<script src="lexicon.js?v=2026-12-31a"></script>
-<script src="cargo-art.js?v=2026-12-31a"></script>
-<script src="cargo.js?v=2026-12-31a"></script>
-<script src="seats.js?v=2026-12-31a"></script>
-<script src="shelf.js?v=2026-12-31a"></script>
-<script src="lantern.js?v=2026-12-31a"></script>
-<script src="atlas.js?v=2026-12-31a"></script>
-<script src="powers.js?v=2026-12-31a"></script>
-<script src="traits.js?v=2026-12-31a"></script>
-<script src="toons.js?v=2026-12-31a"></script>
-<script src="keep.js?v=2026-12-31a"></script>
-<script src="puzzles.js?v=2026-12-31a"></script>
+<script src="words.js?v=2026-12-31f"></script>
+<script src="dict.js?v=2026-12-31f"></script>
+<script src="library.js?v=2026-12-31f"></script>
+<script src="live.js?v=2026-12-31f"></script>
+<script src="banks.js?v=2026-12-31f"></script>
+<script src="season-data.js?v=2026-12-31f"></script>
+<script src="season.js?v=2026-12-31f"></script>
+<script src="gen.js?v=2026-12-31f"></script>
+<script src="games.js?v=2026-12-31f"></script>
+<script src="lexicon.js?v=2026-12-31f"></script>
+<script src="cargo-art.js?v=2026-12-31f"></script>
+<script src="cargo.js?v=2026-12-31f"></script>
+<script src="seats.js?v=2026-12-31f"></script>
+<script src="shelf.js?v=2026-12-31f"></script>
+<script src="lantern.js?v=2026-12-31f"></script>
+<script src="atlas.js?v=2026-12-31f"></script>
+<script src="powers.js?v=2026-12-31f"></script>
+<script src="traits.js?v=2026-12-31f"></script>
+<script src="toons.js?v=2026-12-31f"></script>
+<script src="keep.js?v=2026-12-31f"></script>
+<script src="puzzles.js?v=2026-12-31f"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -507,7 +507,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2026-12-31a';let newer='',asked=0;
+const BUILD='2026-12-31f';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
