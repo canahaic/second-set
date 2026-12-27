@@ -92,8 +92,8 @@ cat:qb|Ignores you. Deadly up close.
 dragon:ub|Bites first, breathes fire second.
 snake:ps|Spits venom and squeezes.
 umbrella:wa|Shelters its neighbors.
-sun:ua|Burns blots, cheers up friends.
-moon:sa|Makes blots sleepy.
+sun:ua|Cheers up everyone. Burns the odd nose.
+moon:sa|Makes owls chatty and everyone else sleepy.
 homework:sp|Slowly drains the will to go on.
 pizza:ec|Heals by the slice.
 wizard:uc|Fireballs that jump around.
@@ -124,7 +124,7 @@ squirrel:qt|Throws acorns.
 beaver:tb|Builds first, bites second.
 doctor:ea|Will see you now.
 nurse:ea|This may pinch a little.
-angel:ea|Watching over the page.
+angel:ea|Watching over the shelf.
 fort:wg|Built for this.
 castle:wr|Archers included.
 volcano:uh|Has been holding it in.
@@ -137,7 +137,7 @@ sword:rb|The pointy classic.
 hammer:ko|Everything looks like a nail.
 guitar:yc|Plays the wrong song perfectly.
 drum:yq|Everyone keeps the beat.
-trumpet:yk|Blows blots away.
+trumpet:yk|Far too loud for indoors.
 king:ag|Orders everyone to try harder.
 queen:ar|Actually runs the place.
 clown:zh|Pie incoming.
@@ -155,7 +155,7 @@ bank:mw|Holds the money and the line.
 thief:mq|Finds things before they are lost.
 raccoon:xb|Checks every bin.
 magpie:mq|Ooh, shiny.
-axe:tb|Chops wood. Also blots.
+axe:tb|Chops wood. Also conversations.
 lumberjack:tb|He is OK.
 dwarf:ob|Dug too deep, loved it.
 miner:og|Sings while digging.
