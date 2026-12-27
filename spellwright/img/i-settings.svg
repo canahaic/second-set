@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 190" width="180" height="190" preserveAspectRatio="xMidYMid slice"><title>icons/settings_normal</title><defs>
+<filter id="f0" filterUnits="userSpaceOnUse" x="3" y="17" width="174" height="174" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>
+<path id="p1" d="M156 98c0 36.5-29.5 66-66 66c-36.5 0-66-29.5-66-66c0-36.5 29.5-66 66-66c36.5 0 66 29.5 66 66" transform="translate(0 0)"/>
+<clipPath id="c2"><use href="#p1"/></clipPath>
+<linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="140" y2="150"><stop offset="0" stop-color="#e7bb73"/><stop offset="0.5" stop-color="#d49a3e"/><stop offset="1" stop-color="#8e633a"/></linearGradient>
+<path id="p4" d="M156 84c0 36.5-29.5 66-66 66c-36.5 0-66-29.5-66-66c0-36.5 29.5-66 66-66c36.5 0 66 29.5 66 66" transform="translate(0 0)"/>
+<clipPath id="c5"><use href="#p4"/></clipPath>
+<linearGradient id="g6" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="140"><stop offset="0" stop-color="#8d69d2"/><stop offset="1" stop-color="#4a2d80"/></linearGradient>
+<path id="p7" d="M141 84c0 28.2-22.8 51-51 51c-28.2 0-51-22.8-51-51c0-28.2 22.8-51 51-51c28.2 0 51 22.8 51 51" transform="translate(0 0)"/>
+<clipPath id="c8"><use href="#p7"/></clipPath>
+<clipPath id="c9"><path d="M138 84c0 26.5-21.5 48-48 48c-26.5 0-48-21.5-48-48c0-26.5 21.5-48 48-48c26.5 0 48 21.5 48 48" transform="translate(0 0)"/></clipPath>
+<radialGradient id="ga" gradientUnits="userSpaceOnUse" cx="-11.4" cy="-11.4" r="53.2" gradientTransform="matrix(0.92 0 0 0.92 0 0)"><stop offset="0" stop-color="#ffebc3"/><stop offset="0.5" stop-color="#fff0cd"/><stop offset="1" stop-color="#9c8b88"/></radialGradient>
+<path id="pb" d="M27.4-5.6l7.3 1.2l0 8.8l-7.3 1.2l-2.8 7.7l4.8 5.6l-5.6 6.8l-6.4-3.8l-7.1 4.1l0 7.4l-8.6 1.5l-2.5-6.9l-8-1.5l-4.7 5.7l-7.6-4.4l2.5-6.9l-5.2-6.2l-7.3 1.3l-3-8.3l6.4-3.6l0-8.2l-6.4-3.6l3-8.3l7.3 1.3l5.2-6.2l-2.5-6.9l7.6-4.4l4.7 5.7l8-1.5l2.5-6.9l8.6 1.5l0 7.4l7.1 4.1l6.4-3.8l5.6 6.8l-4.8 5.6zM4.5 0l0 0c0-2.5-2-4.5-4.5-4.5c-2.5 0-4.5 2-4.5 4.5c0 2.5 2 4.5 4.5 4.5c2.5 0 4.5-2 4.5-4.5" transform="translate(90 85)"/>
+<clipPath id="cc"><use href="#pb" clip-rule="evenodd"/></clipPath>
+<path id="pd" d="M12 0c0 6.6-5.4 12-12 12c-6.6 0-12-5.4-12-12c0-6.6 5.4-12 12-12c6.6 0 12 5.4 12 12" transform="translate(90 85)"/>
+</defs>
+<g style="isolation:isolate">
+<g filter="url(#f0)"><path d="M156 104c0 36.5-29.5 66-66 66c-36.5 0-66-29.5-66-66c0-36.5 29.5-66 66-66c36.5 0 66 29.5 66 66" transform="translate(0 0)" fill="#160822" fill-opacity="0.5"/></g>
+<use href="#p1" fill="#6b3a24"/>
+<g clip-path="url(#c2)"><use href="#p1" x="-4.6" y="-4.6" fill="none" stroke="#2a0f3c" stroke-width="16.8" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p1" x="-2.3" y="-2.3" fill="none" stroke="#2a0f3c" stroke-width="8.4" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p1" x="4.6" y="4.6" fill="none" stroke="#ffe6b8" stroke-width="16.8" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p1" x="2.3" y="2.3" fill="none" stroke="#ffe6b8" stroke-width="8.4" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+</g><use href="#p1" fill="none" stroke="#2a1424" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p4" fill="url(#g3)"/>
+<g clip-path="url(#c5)"><use href="#p4" x="-4.6" y="-4.6" fill="none" stroke="#2a0f3c" stroke-width="16.8" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p4" x="-2.3" y="-2.3" fill="none" stroke="#2a0f3c" stroke-width="8.4" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p4" x="4.6" y="4.6" fill="none" stroke="#ffe6b8" stroke-width="16.8" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p4" x="2.3" y="2.3" fill="none" stroke="#ffe6b8" stroke-width="8.4" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+</g><use href="#p4" fill="none" stroke="#2a1424" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p7" fill="url(#g6)"/>
+<g clip-path="url(#c8)"><use href="#p7" x="-4" y="-4" fill="none" stroke="#2a0f3c" stroke-width="14.4" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p7" x="-2" y="-2" fill="none" stroke="#2a0f3c" stroke-width="7.2" stroke-opacity="0.228" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p7" x="4" y="4" fill="none" stroke="#d5baff" stroke-width="14.4" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#p7" x="2" y="2" fill="none" stroke="#d5baff" stroke-width="7.2" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round"/>
+</g><use href="#p7" fill="none" stroke="#2a1424" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#c9)"><path d="M134 48c0 12.2-19.7 22-44 22c-24.3 0-44-9.8-44-22c0-12.2 19.7-22 44-22c24.3 0 44 9.8 44 22" transform="translate(0 0)" fill="#fff" fill-opacity="0.15"/>
+</g><use href="#pb" fill="url(#ga)" fill-rule="evenodd"/>
+<g clip-path="url(#cc)"><path d="M26.1 .9c0 13.9-11.3 25.2-25.2 25.2c-13.9 0-25.2-11.3-25.2-25.2c0-13.9 11.3-25.2 25.2-25.2c13.9 0 25.2 11.3 25.2 25.2" transform="translate(90 85)" fill="none" stroke="#fff0c0" stroke-width="1.75" stroke-opacity="0.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.8 0c0 5.4-4.4 9.8-9.8 9.8c-5.4 0-9.8-4.4-9.8-9.8c0-5.4 4.4-9.8 9.8-9.8c5.4 0 9.8 4.4 9.8 9.8" transform="translate(90 85)" fill="none" stroke="#2a0f3c" stroke-width="1.75" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"/>
+</g><use href="#pb" fill="none" stroke="#2a1424" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#pd" fill="#4a2d80"/>
+<use href="#pd" fill="none" stroke="#2a1424" stroke-width="3.68" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

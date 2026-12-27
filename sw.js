@@ -21,6 +21,7 @@ self.addEventListener('message', e => { if (e.data === 'save') e.waitUntil(saveA
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   const font = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if (u.href.startsWith(HOME + 'spellwright/')) return; // that game looks after its own files
   if (!font && !u.href.startsWith(HOME)) return; // live word lookups go straight to the network
   if (font || u.search.startsWith('?v=') && u.pathname.endsWith('.js')) { e.respondWith(caches.match(e.request.url).then(hit => hit || fetch(e.request).then(r => keep(e.request.url, r)))); return; }
   const page = e.request.mode === 'navigate' || u.pathname === new URL(HOME).pathname || u.pathname.endsWith('/index.html');

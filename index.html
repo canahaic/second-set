@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Second Set</title>
-<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus twenty-two daily puzzles with favorites, a daily pick of five, stats, a streak calendar and an archive: river crossing logic, domino placement, rectangle division, word ladders, five-letter word guessing, a seven-letter word hunt, crown placement logic, mini sudoku, nonogram pictures, letters around a square chained into words, crossword, word path, color link, number cross, word groups, letter swap, logic deduction, famous quote cryptogram and color gradient grid. Every question is generated on the spot and difficulty adapts to the player. Black background with large rounded color panels and circles. Also called brain games, a mental workout or a daily puzzle trainer.">
+<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus twenty-two daily puzzles with favorites, a daily pick of five, stats, a streak calendar and an archive: word, logic, number, color and grid puzzles, and a word tower defense. It also holds Spellwright, a game of crafting magical items from words and selling them in a shop. Black background with large rounded color panels. Also called brain games, a mental workout or a daily puzzle trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-full.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
@@ -71,6 +71,8 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .type{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.type input{font:700 26px/1 Figtree,system-ui,sans-serif;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--k0,#0a0a0a);width:min(100%,300px);letter-spacing:.06em}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:28px 0 0;padding:4px}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;padding:10px 18px;border-radius:99px;background:var(--card);font-weight:700}.tabs [aria-selected=true]{background:var(--c);color:var(--k)}
 .game h3 span{display:block;font-size:14px;font-weight:600;opacity:.75;margin-bottom:2px}
+#spell{position:fixed;inset:0;z-index:999;width:100%;height:100%;border:0;background:#1c0f2b}
+.spell{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;width:100%;min-height:200px;margin:20px 0 22px;padding:16px 18px;border-radius:24px;overflow:hidden;text-align:left;color:#fff0cd;background:linear-gradient(#1c0f2b00 25%,#1c0f2be0),#2a1838 url(spellwright/img/title.webp) center 38%/cover}.spell b{font:700 32px/1.1 Gelasio,Georgia,serif;color:#ffd873}.spell span{font-size:16px;line-height:1.35}.spell em{position:absolute;right:16px;top:16px;font-style:normal;font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px;background:#ffc65c;color:#33244a}
 #pz{position:fixed;inset:0;background:var(--c);color:var(--k);overflow:auto}#pz :focus-visible{outline-color:var(--k0,#0a0a0a)}
 #pz .bar h2{flex:1;font-size:22px;text-align:left}.date{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px 6px;font-weight:600}.date button,.date input{background:var(--k0,#0a0a0a);color:#fff;border-radius:99px;padding:8px 16px;font-size:16px;border:0;min-height:44px;font-family:inherit;color-scheme:dark}.date button:disabled{opacity:.35}
 #pb{max-width:620px;margin:0 auto;padding:4px 14px 40px;text-align:center}#pb p{margin:8px 0}#msg{min-height:1.6em;font-weight:700;text-align:center;padding:0 14px}
@@ -143,7 +145,7 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .wk-q{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px}.wk-q small{font-size:13px;font-weight:600;color:#574f73;margin-right:2px}.wk-v{display:inline-flex;align-items:center;gap:4px;border-radius:9px;padding:6px 10px 6px 7px;min-height:36px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #0003,inset 0 0 0 1px #0002}.wk-f{display:inline-flex;align-items:center;gap:4px;background:none;padding:2px 4px;min-height:32px;font-weight:700;font-size:14.5px}.wk-f i{font:800 17px/25px Georgia,serif;width:25px;height:25px;border-radius:50% 45% 50% 42%;background:#241d3b;color:#f3e3ba;text-align:center}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wk-r{display:grid;min-height:85px;align-content:start;grid-template-columns:repeat(var(--n),1fr);gap:5px;max-width:460px;margin:0 auto}.wk-r button{position:relative;height:40px;min-height:0;padding:0;background:#fff7e2;border-radius:8px;font:800 21px Georgia,serif;box-shadow:0 3px 0 #c9b88e;touch-action:manipulation}.wk-r sub{position:absolute;right:4px;bottom:3px;font:700 10.5px/1 Figtree,sans-serif;opacity:.65}.wk-r .out{opacity:.28;box-shadow:none}.wk-r.dim{opacity:.4}.wk [hidden]{display:none!important}
 .wk-t{display:flex;gap:5px;margin-top:10px}.wk-t button{flex:1;background:#fff7e2;border-radius:10px;padding:5px 3px;min-height:48px;font-weight:700;font-size:13.5px;display:grid;place-content:center;justify-items:center}.wk-t em{font-style:normal;display:inline-flex;align-items:center;gap:1px;font-size:13px;font-weight:600}.wk-t .on{flex:1.25;font-size:15px}.wk-t [aria-pressed=true]{background:#2c2646;color:#fff}
-.wk-c{display:grid;gap:6px;margin-top:7px}.wk-c>div{position:relative;background:#f3e3ba;border-radius:10px;padding:8px 12px;text-align:left;font-size:14.5px;line-height:1.35}#pb .wk-c .wk-pk{position:absolute;inset:0;width:100%;min-height:0;padding:0;background:none;box-shadow:none;border-radius:10px}#pb .wk-c .wk-kw{z-index:1}.wk-em{white-space:nowrap;margin-left:6px;font-size:13px}#pb .wk-em .wk-kw{font-weight:600;color:#5d5475}.wk-c b{display:block;font-size:15.5px;margin-bottom:1px}.wk-my div{background:#f3e3ba;border-radius:10px;padding:5px 12px;font-size:14px;line-height:1.3}.wk-my{gap:5px}.wk-my b{font-size:14.5px;margin:0}.wk-x+.wk-x{margin-right:16px}.wk-c small{display:block;font-size:13.5px;line-height:1.3;color:#574f73;margin-top:2px}#pb .wk-lc>div{display:flex;align-items:center;gap:11px;padding:6px 10px}#pb .wk-lc>div>span{flex:1;min-width:0;order:1}#pb .wk-lc .wk-by{order:2;float:none}#pb .wk-lc b svg{vertical-align:-2px}#pb .wk-c u{text-decoration:none;font-size:12.5px;font-weight:600;color:#5d5475;white-space:nowrap}.wk-lt{flex:none;width:36px;height:36px;border-radius:8px;background:#fffdf6;box-shadow:0 3px 0 #cdb98a;font:800 21px/36px Georgia,serif;text-align:center;color:#2c2646}.wk-c em{display:block;font-style:normal;font-weight:700;font-size:13.5px;line-height:1.3;color:#2c5b46;margin-top:3px}.wk-l{display:grid;gap:3px}.wk-l div{display:grid;grid-template-columns:86px 1fr 46px 50px;align-items:center;gap:7px;font-size:13px;font-weight:700}.wk-l span{overflow:hidden;text-overflow:ellipsis}.wk-l i{display:flex;height:9px;border-radius:4px;overflow:hidden}.wk-l u{background:#5d83b3;border-radius:4px}.wk-l s{background:#e0a526;border-radius:0 4px 4px 0}.wk-l b{display:flex;justify-content:space-between;align-items:baseline}.wk-l b small{font-size:12.5px;font-weight:700;color:#7a4f06}.wk-l .ov{color:#7a4f06}.wk-l em{font-style:normal;text-align:right}
+.wk-c{display:grid;gap:6px;margin-top:7px}.wk-c>div{position:relative;background:#f3e3ba;border-radius:10px;padding:8px 12px;text-align:left;font-size:14.5px;line-height:1.35}#pb .wk-c .wk-pk{position:absolute;inset:0;width:100%;min-height:0;padding:0;background:none;box-shadow:none;border-radius:10px}#pb .wk-c .wk-kw{z-index:1}.wk-em{white-space:nowrap;margin-left:6px;font-size:13px}#pb .wk-em .wk-kw{font-weight:600;color:#5d5475}.wk-c b{display:block;font-size:15.5px;margin-bottom:1px}.wk-my div{background:#f3e3ba;border-radius:10px;padding:5px 12px;font-size:14px;line-height:1.3}.wk-my{gap:5px}.wk-my b{font-size:14.5px;margin:0}.wk-x+.wk-x{margin-right:16px}.wk-c small{display:block;font-size:13.5px;line-height:1.3;color:#574f73;margin-top:2px}#pb .wk-lc>div{display:flex;align-items:center;gap:11px;padding:6px 10px}#pb .wk-lc>div>span{flex:1;min-width:0;order:1}#pb .wk-lc .wk-by{order:2;float:none}#pb .wk-lc b svg{vertical-align:-2px}#pb .wk-c u{text-decoration:none;font-size:12.5px;font-weight:600;color:#5d5475;white-space:nowrap}.wk-lt{flex:none;width:36px;height:36px;border-radius:8px;background:#fffdf6;box-shadow:0 3px 0 #cdb98a;font:800 21px/36px Georgia,serif;text-align:center;color:#2c2646}.wk-c em{display:block;font-style:normal;font-weight:700;font-size:13.5px;line-height:1.3;color:#2c5b46;margin-top:3px}.wk-l{display:grid;gap:3px}.wk-l div{display:grid;grid-template-columns:86px 1fr 46px 50px;align-items:center;gap:7px;font-size:13px;font-weight:700}.wk-l span{overflow:hidden;text-overflow:ellipsis}.wk-l i{display:flex;height:9px;border-radius:4px;overflow:hidden}.wk-l u{background:#5d83b3;border-radius:4px}.wk-l s{background:#e0a526;border-radius:0 4px 4px 0}.wk-l b{display:flex;justify-content:space-between;align-items:baseline}.wk-l b small{font-size:12.5px;font-weight:700;color:#7a4f06}.wk-l .ov{color:#7a4f06}.wk-rs{margin-top:5px}.wk-l em{font-style:normal;text-align:right}
 @media(max-height:760px){.wk-r button{height:37px}.wk-i{margin:6px 0;padding:7px 10px;min-height:112px}}
 /* Finished puzzles show what is next where the date row was, so nothing below moves */
 .fin>.date{display:none!important}#pz>.pznext{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;padding:0 10px 6px;margin:0}#pz>.pznext .go{padding:6px 14px;min-height:44px;font-size:15px;white-space:nowrap}
@@ -310,27 +312,27 @@ html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#p
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2027-01-01a"></script>
-<script src="dict.js?v=2027-01-01a"></script>
-<script src="library.js?v=2027-01-01a"></script>
-<script src="live.js?v=2027-01-01a"></script>
-<script src="banks.js?v=2027-01-01a"></script>
-<script src="season-data.js?v=2027-01-01a"></script>
-<script src="season.js?v=2027-01-01a"></script>
-<script src="gen.js?v=2027-01-01a"></script>
-<script src="games.js?v=2027-01-01a"></script>
-<script src="lexicon.js?v=2027-01-01a"></script>
-<script src="cargo-art.js?v=2027-01-01a"></script>
-<script src="cargo.js?v=2027-01-01a"></script>
-<script src="seats.js?v=2027-01-01a"></script>
-<script src="shelf.js?v=2027-01-01a"></script>
-<script src="lantern.js?v=2027-01-01a"></script>
-<script src="atlas.js?v=2027-01-01a"></script>
-<script src="powers.js?v=2027-01-01a"></script>
-<script src="traits.js?v=2027-01-01a"></script>
-<script src="toons.js?v=2027-01-01a"></script>
-<script src="keep.js?v=2027-01-01a"></script>
-<script src="puzzles.js?v=2027-01-01a"></script>
+<script src="words.js?v=2027-01-01c"></script>
+<script src="dict.js?v=2027-01-01c"></script>
+<script src="library.js?v=2027-01-01c"></script>
+<script src="live.js?v=2027-01-01c"></script>
+<script src="banks.js?v=2027-01-01c"></script>
+<script src="season-data.js?v=2027-01-01c"></script>
+<script src="season.js?v=2027-01-01c"></script>
+<script src="gen.js?v=2027-01-01c"></script>
+<script src="games.js?v=2027-01-01c"></script>
+<script src="lexicon.js?v=2027-01-01c"></script>
+<script src="cargo-art.js?v=2027-01-01c"></script>
+<script src="cargo.js?v=2027-01-01c"></script>
+<script src="seats.js?v=2027-01-01c"></script>
+<script src="shelf.js?v=2027-01-01c"></script>
+<script src="lantern.js?v=2027-01-01c"></script>
+<script src="atlas.js?v=2027-01-01c"></script>
+<script src="powers.js?v=2027-01-01c"></script>
+<script src="traits.js?v=2027-01-01c"></script>
+<script src="toons.js?v=2027-01-01c"></script>
+<script src="keep.js?v=2027-01-01c"></script>
+<script src="puzzles.js?v=2027-01-01c"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -345,8 +347,8 @@ const merge=o=>{for(const k in o.g||{}){if(!GAMES[k])continue;const a=S.g[k],b=o
   if((o.ft||0)>S.ft){S.fav=o.fav||[];S.ft=o.ft}for(const k in o.full||{})S.full[k]=1;for(const k in o.jr||{})S.jr[k]=Math.max(S.jr[k]||0,o.jr[k]);
   for(const k in o.d||{})S.d[k]=[...new Set([...(S.d[k]||[]),...o.d[k]])]};
 /* ---- a copy of everything you have done: one file, or text to paste. Restoring adds to what is here and never takes away ---- */
-const KEEPS=['ss.progress','ss.seen','ss.used','ss.known','ss.loadout','ss.keep','ss.hunt'],inClaude=()=>!!window.claude||/claude|anthropic/.test(location.hostname);
-const backup=()=>{local();const d={};for(const k of KEEPS){const v=localStorage.getItem(k);if(v)d[k]=v}return JSON.stringify({app:'second-set',v:1,on:today(),d})};
+const KEEPS=['ss.progress','ss.seen','ss.used','ss.known','ss.loadout','ss.keep','ss.hunt'],SPELLS=['sw.save','sw.known','sw.titles','sw.loadout'],inClaude=()=>!!window.claude||/claude|anthropic/.test(location.hostname);
+const backup=()=>{local();const d={};for(const k of KEEPS){const v=localStorage.getItem(k);if(v)d[k]=v}for(const k of SPELLS){const v=localStorage.getItem(k);if(v)d[k]=v}return JSON.stringify({app:'second-set',v:1,on:today(),d})};
 function restore(text){const f=JSON.parse(text);if(f.app!=='second-set'||!f.d||typeof f.d!=='object')throw 0;const d={};for(const k of KEEPS){const v=f.d[k];if(v===undefined)continue;if(typeof v!=='string'||!/seen|used/.test(k)&&/[<>]/.test(v)||k==='ss.keep'&&/\\"/.test(v))throw 0;d[k]=k==='ss.known'?v:JSON.parse(v)}
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},list=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],n0=Keep.known.size;
   if(d['ss.progress'])merge(obj(d['ss.progress']));if(d['ss.seen']){seen=[...new Set([...list(d['ss.seen']),...seen])].slice(-1500)}if(d['ss.used'])used={...obj(d['ss.used']),...used};
@@ -354,6 +356,11 @@ function restore(text){const f=JSON.parse(text);if(f.app!=='second-set'||!f.d||t
   if(d['ss.loadout']&&!Keep.loadout().some(Boolean))localStorage.setItem('ss.loadout',JSON.stringify(list(d['ss.loadout'])));if(d['ss.hunt']&&!localStorage.getItem('ss.hunt'))localStorage.setItem('ss.hunt',JSON.stringify(obj(d['ss.hunt'])));
   if(d['ss.keep']){const o=obj(d['ss.keep']),c=Keep.read(),done=[...new Set([...Keep.clears(c),...list(o.clears||Keep.clears(o))])];c.run=c.run||{};const R=obj(o.run);for(const k in R){const r=R[k];if(!c.run[k]&&r&&r.v===1&&Array.isArray(r.b)&&Array.isArray(r.rack)&&Array.isArray(r.nodes))c.run[k]=r}
     c.best=c.best||{};const B=obj(o.best);for(const k in B)c.best[k]=Math.max(+B[k]||0,c.best[k]||0);c.titles=[...new Set([...(c.titles||[]),...list(o.titles)])];if(o.ten||c.ten)c.ten=Math.max(+o.ten||0,c.ten||0);c.star=c.star||{};const T=obj(o.star);for(const w in T)if(/^[a-z]{3,20}$/.test(w))c.star[w]=Math.max(+T[w]||0,c.star[w]||0);c.clears=done;Keep.write(c)}
+  /* Spellwright: the shop that has made more items wins, and spellbooks are added together. Its save goes onto its page as markup, so nothing that looks like markup gets in */
+  const sp=k=>{const v=f.d[k];return typeof v==='string'&&!/[<>]|\\"/.test(v)?v:''},had=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  try{const o=obj(JSON.parse(sp('sw.save')||'0'));if(typeof o.made==='number'&&typeof o.coins==='number'&&Array.isArray(o.shelf)&&o.made>(had('sw.save')?.made??-1))localStorage.setItem('sw.save',sp('sw.save'));
+    const kn=[...new Set([...(localStorage.getItem('sw.known')||'').split(' '),...sp('sw.known').split(' ')])].filter(w=>/^[a-z]{2,20}$/.test(w));if(kn.length)localStorage.setItem('sw.known',kn.join(' '));
+    const ti=[...new Set([...list(had('sw.titles')),...list(JSON.parse(sp('sw.titles')||'0'))])];if(ti.length)localStorage.setItem('sw.titles',JSON.stringify(ti));if(sp('sw.loadout')&&!localStorage.getItem('sw.loadout'))localStorage.setItem('sw.loadout',JSON.stringify(list(JSON.parse(sp('sw.loadout')))))}catch(e){}
   save();return Keep.known.size-n0}
 const bakCard=()=>`<div class="cal bak"><h3>Backup</h3><p class="note">Keep a copy of your progress in every game, or move it to another device.</p><div class="bkr">${inClaude()?'':'<button data-bk="save">Save file</button>'}<button data-bk="copy">Copy text</button><button data-bk="open" aria-expanded="false">Restore</button></div><div class="bkp" hidden><label class="bkf">Choose a backup file<input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain"></label><textarea id="bktext" rows="3" spellcheck="false" autocomplete="off" aria-label="Paste a backup" placeholder="Or paste the text here"></textarea><button data-bk="load">Add it to my progress</button></div><p class="note bkm" role="status"></p></div>`;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;const c=b.closest('.bak'),k=b.dataset.bk,say=t=>{c.querySelector('.bkm').textContent=t},box=c.querySelector('.bkp'),tx=c.querySelector('textarea');
@@ -364,7 +371,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]'
 document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;const f=e.target.files[0],c=e.target.closest('.bak');if(!f)return;c.querySelector('textarea').value=f.size<2e7?await f.text():'';c.querySelector('[data-bk=load]').click()});
 /* ---- where the ideas came from, folded away on the Stats page ---- */
 const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,CREDITS=[['Worlds of their own',[
-['Word Keep','Towers of Babble, by Frank Lantz and Everybody House Games'],['Saved You a Seat',lk('https://store.steampowered.com/app/3461780','Is This Seat Taken?')+', by Poti Poti Studio'],['Odd Cargo',lk('https://magicalferry.com','The Magical Ferry')+', by Laura Gao'],['Potion Shelf','Water sort puzzles'],['Lantern Keeper','Classic light and mirror puzzles']]],
+['Word Keep','Towers of Babble, by Frank Lantz and Everybody House Games'],['Spellwright','Grew out of Word Keep'],['Saved You a Seat',lk('https://store.steampowered.com/app/3461780','Is This Seat Taken?')+', by Poti Poti Studio'],['Odd Cargo',lk('https://magicalferry.com','The Magical Ferry')+', by Laura Gao'],['Potion Shelf','Water sort puzzles'],['Lantern Keeper','Classic light and mirror puzzles']]],
 ['Word puzzles',[['Hunch','Wordle, by Josh Wardle'],['Four Groups','Connections, by The New York Times'],['Bent Words','Strands, by The New York Times'],['Petals','Spelling Bee, by The New York Times'],['Ricochet','Letter Boxed, by The New York Times'],['Mini Crossword','The Mini, by The New York Times'],['Crosshatch','Waffle, by James Robinson'],['Rungs','Word ladders, invented by Lewis Carroll'],['Cryptogram','Classic newspaper cryptograms']]],
 ['Logic and color',[['Alibi',lk('https://cluesbysam.com','Clues by Sam')+', by Johannes Ahvenniemi'],['Crown Court','Queens, by LinkedIn'],['Double Six','Pips, by The New York Times'],['Patchwork','Shikaku, published by Nikoli'],['Hidden Picture','Nonograms, by Non Ishida and Tetsuya Nishio'],['Six Pack','Sudoku'],['Number Cross','Classic cross math puzzles'],['Color Lines','Flow Free, by Big Duck Games'],['Color Drift','I Love Hue, by Zut Games']]],
 ['Skill games',[['All of them','Elevate, the brain training app']]]];
@@ -425,7 +432,7 @@ const longDay=d=>{const [y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k
 const VIEW={
 today(){const f=five(),d=today(),n=f.filter(k=>got(k,d)).length,o=runs(solvedOn());return head('Today’s five',n===5?'All five solved':`${n} of 5 solved`)+tiles(f)+`<p class="note">${o.now?`${o.now}-day puzzle streak. `:''}${S.fav.length?S.fav.length>3?'Three of your favorites, then two others for variety.':'Your favorites come first, then a mix.':'A new mix every day. Star the puzzles you like best and they will come first.'}</p>`},
 puzzles(){const d=today(),fav=pk.filter(isFav);return (fav.length?head('Favorites',`${fav.filter(k=>got(k,d)).length} of ${fav.length} solved today`)+tiles(fav):'<p class="note" style="margin-top:20px">Tap a star to keep a puzzle at the top and in Today’s five.</p>')+GROUP.map(([n,l])=>{const a=l.filter(k=>!isFav(k));return a.length?head(n,`${l.filter(k=>got(k,d)).length} of ${l.length} solved today`)+tiles(a):''}).join('')},
-games(){const s=SKILLS[S.skill]?S.skill:sk[0];return `<div class="tabs sub" role="tablist">${sk.map(k=>`<button role="tab" data-skill="${k}" aria-selected="${k===s}" style="--c:${SKILLS[k][1]}">${SKILLS[k][0]}</button>`).join('')}</div>`+head(SKILLS[s][0],score(s)?`Skill score ${score(s)} of 1000`:'Not played yet')+`<div class="row" style="--c:${SKILLS[s][1]}">${ids.filter(g=>GAMES[g][1]===s).map(g=>`<button class="game" data-g="${g}">${art(g)}<div><h3><span>${GAMES[g][6]}</span>${GAMES[g][0]}</h3><p>${GAMES[g][4]}</p><small>Level ${Math.floor(rate(g))}${S.g[g]?` · Best ${S.g[g].b}`:''}</small></div></button>`).join('')}</div>`},
+games(){const s=SKILLS[S.skill]?S.skill:sk[0];return `<button class="spell" data-spell><em>Play</em><b>Spellwright</b><span>Craft magical items out of words, then sell them in your own shop.</span></button><div class="tabs sub" role="tablist">${sk.map(k=>`<button role="tab" data-skill="${k}" aria-selected="${k===s}" style="--c:${SKILLS[k][1]}">${SKILLS[k][0]}</button>`).join('')}</div>`+head(SKILLS[s][0],score(s)?`Skill score ${score(s)} of 1000`:'Not played yet')+`<div class="row" style="--c:${SKILLS[s][1]}">${ids.filter(g=>GAMES[g][1]===s).map(g=>`<button class="game" data-g="${g}">${art(g)}<div><h3><span>${GAMES[g][6]}</span>${GAMES[g][0]}</h3><p>${GAMES[g][4]}</p><small>Level ${Math.floor(rate(g))}${S.g[g]?` · Best ${S.g[g].b}`:''}</small></div></button>`).join('')}</div>`},
 stats(){const o=solvedOn(),u=runs(o),total=Object.values(o).reduce((n,a)=>n+a.length,0),[y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),len=new Date(y,m,0).getDate(),day=i=>month+'-'+String(i).padStart(2,'0'),on=o[pickDay]||[],rest=pk.filter(k=>!on.includes(k)),rows=pk.map(k=>[k,Object.values(S.p[k]||{})]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length),rounds=Object.values(S.g).reduce((n,g)=>n+(g.n||0),0);
   return head('Your stats','')+`<div class="nums">${[[u.now,'day streak'],[u.best,'longest streak'],[total,total===1?'puzzle solved':'puzzles solved'],[Object.keys(S.full).length,Object.keys(S.full).length===1?'full five':'full fives']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>`+
   `<div class="cal"><div class="calh"><button data-mon="-1" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3><button data-mon="1" aria-label="Next month" ${month>=today().slice(0,7)?'disabled':''}>›</button></div><div class="days">${[...'SMTWTFS'].map(x=>`<i>${x}</i>`).join('')}${'<i></i>'.repeat(first.getDay())}${Array.from({length:len},(_,i)=>{const d=day(i+1),n=(o[d]||[]).length;return `<button data-day="${d}" class="l${n?n>9?4:n>4?3:n>2?2:1:0}${S.full[d]?' full':''}" aria-pressed="${d===pickDay}" ${d>today()?'disabled':''} aria-label="${longDay(d)}, ${plus(n,'puzzle')} solved${S.full[d]?', full five':''}">${i+1}</button>`}).join('')}</div><p class="note">Brighter days have more puzzles solved. A ring marks a full five.</p></div>`+
@@ -455,7 +462,7 @@ function home(){
 }
 const star=k=>{S.fav=isFav(k)?S.fav.filter(x=>x!==k):[...S.fav,k];S.ft=Date.now();save()};
 $('relax').onclick=()=>{S.relax=!S.relax;local();home()};
-$('home').addEventListener('click',e=>{const on=q=>e.target.closest(q),tb=on('[data-tab]'),pz=on('[data-z]'),fv=on('[data-fav]'),sl=on('[data-skill]'),mo=on('[data-mon]'),dy=on('[data-day]');if(tb){S.tab=tb.dataset.tab;month=today().slice(0,7);pickDay=today();local();home();$('tabs').querySelector('[aria-selected=true]').focus({preventScroll:true});return}
+$('home').addEventListener('click',e=>{if(e.target.closest('[data-spell]'))return openSpell();const on=q=>e.target.closest(q),tb=on('[data-tab]'),pz=on('[data-z]'),fv=on('[data-fav]'),sl=on('[data-skill]'),mo=on('[data-mon]'),dy=on('[data-day]');if(tb){S.tab=tb.dataset.tab;month=today().slice(0,7);pickDay=today();local();home();$('tabs').querySelector('[aria-selected=true]').focus({preventScroll:true});return}
   if(fv){const k=fv.dataset.fav;star(k);home();document.querySelector(`#home [data-fav="${k}"]`)?.focus({preventScroll:true});return}if(sl){S.skill=sl.dataset.skill;local();return home()}
   if(mo){const [y,m]=month.split('-').map(Number),x=new Date(y,m-1+ +mo.dataset.mon,1);month=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');return home()}if(dy){pickDay=dy.dataset.day;return home()}
   if(pz){const last=pz.dataset.z==='keep'&&!pz.dataset.on&&!pz.closest('.five')&&(S.tab||'today')!=='today'&&Keep.lastOpen();return last?openPz('keep','',undefined,last):openPz(pz.dataset.z,pz.dataset.on||today())}const b=e.target.closest('[data-g]');if(b)intro(b.dataset.g,!!b.dataset.w)});
@@ -511,7 +518,7 @@ addEventListener('keydown',e=>{if($('play').hidden||e.ctrlKey||e.metaKey||e.altK
 let P=null;const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),shift=(d,n)=>{const [y,m,k]=d.split('-').map(Number),x=new Date(y,m-1,k+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 /* Remembers what is open, so a refresh comes back to it instead of the home screen */
 const stay=o=>{try{o?sessionStorage.setItem('ss.at',JSON.stringify({...o,day:today()})):sessionStorage.removeItem('ss.at')}catch(e){}};
-const comeBack=()=>{let o;try{o=JSON.parse(sessionStorage.getItem('ss.at'))}catch(e){}stay();if(!o||o.day!==today()||!PL[o.id])return;try{if(o.map)openMap(o.id);else openPz(o.id,o.date,o.stop,o.date||o.stop?undefined:{seed:o.seed,lv:o.lv,word:o.word,keep:o.keep,back:1})}catch(e){closePz()}};
+const comeBack=()=>{let o;try{o=JSON.parse(sessionStorage.getItem('ss.at'))}catch(e){}stay();if(o?.id==='spell')return openSpell();if(!o||o.day!==today()||!PL[o.id])return;try{if(o.map)openMap(o.id);else openPz(o.id,o.date,o.stop,o.date||o.stop?undefined:{seed:o.seed,lv:o.lv,word:o.word,keep:o.keep,back:1})}catch(e){closePz()}};
 /* Some browsers refresh on a downward swipe whatever the styles say, so a swipe with nothing left to scroll is stopped here too */
 let ty=0,tx0=0;addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx0=e.touches[0].clientX},{passive:true});
 addEventListener('touchmove',e=>{if(!$('home').hidden||e.touches.length>1||!e.cancelable)return;const d=e.touches[0].clientY-ty;if(d<=0||d<Math.abs(e.touches[0].clientX-tx0))return;for(let n=e.target;n&&n.nodeType===1;n=n.parentElement)if(n.scrollTop>0)return;e.preventDefault()},{passive:false});
@@ -529,6 +536,11 @@ function openPz(id,date,stop,redo){if(id==='keep'&&!date&&!stop&&!redo){const w=
 function openMap(id){document.querySelector('#pz>.pznext')?.remove();const L=PL[id];P={id,map:true,over:true,secs:0,api:{}};stay({id,map:true});$('home').hidden=true;$('pz').hidden=false;$('pz').className='themed onj '+L.theme;$('pz').style.removeProperty('--c');$('jd').hidden=true;$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));const t=Object.values(S.jr).reduce((a,b)=>a+b,0);$('pt').textContent='★ '+t;$('msg').textContent=S.jr[1]?'':'Ten chapters, sixty stops. Each chapter brings something new.';const el=document.createElement('div');$('pb').replaceChildren(el);$('pz').scrollTop=0;L.journey.map(el,S.jr,n=>n==='day'?openPz(id,today()):n==='any'?openPz(id):openPz(id,'',n))}
 /* A shared Word Keep link, like #keep-dragon, opens that word's page */
 const linked=()=>{const m=/^#keep-([a-z]{3,20})$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openPz('keep','',undefined,{seed:'word '+m[1],word:m[1]})};addEventListener('hashchange',linked);addEventListener('load',()=>setTimeout(linked,0));
+/* Spellwright is a page of its own in the spellwright folder. It opens over this one, and its name tells it to offer a way back */
+const themeC=document.querySelector('meta[name=theme-color]');let theme0='';
+function openSpell(){if($('spell'))return;const f=document.createElement('iframe');f.id='spell';f.name='second-set';f.title='Spellwright';f.allow='autoplay';f.src='spellwright/index.html';f.onload=()=>f.focus();$('home').hidden=true;document.body.append(f);theme0=themeC.content;themeC.content='#1c0f2b';stay({id:'spell'})}
+function closeSpell(){$('spell').remove();themeC.content=theme0;stay();$('home').hidden=false;home()}
+addEventListener('message',e=>{if(e.data==='spellwright:close'&&e.source===$('spell')?.contentWindow)closeSpell()});
 function closePz(){P=null;stay();$('pz').hidden=true;$('home').hidden=false;home()}
 setInterval(()=>{if(P&&!P.over&&!P.hold&&!document.hidden){P.secs++;$('pt').textContent=mmss(P.secs)}},1000);
 $('pq').onclick=()=>P.stop?openMap(P.id):closePz();$('pj').onclick=$('jm').onclick=()=>openMap(P.id);$('jp').onclick=()=>openPz(P.id,'',P.stop-1);$('jn').onclick=()=>openPz(P.id,'',P.stop+1);$('pf').onclick=()=>{star(P.id);$('pf').setAttribute('aria-pressed',isFav(P.id))};$('pr').onclick=()=>P.api.fresh?P.api.fresh():openPz(P.id);$('ph').onclick=()=>{if(!P.over)P.api.hint()};$('pp').onclick=()=>openPz(P.id,shift(P.date,-1));$('px').onclick=()=>openPz(P.id,shift(P.date,1));$('pd').onchange=e=>{const v=e.target.value;if(v&&v<=today())openPz(P.id,v)};
@@ -539,7 +551,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2027-01-01a';let newer='',asked=0;
+const BUILD='2027-01-01c';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -550,7 +562,7 @@ $('inst').onclick=async()=>{const o=offer;if(!o)return;offer=null;$('inst').hidd
 if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.controller?.postMessage('save')).catch(()=>{});
 /* The phone's back button leaves a game or puzzle instead of closing the app */
 new MutationObserver(()=>{try{const away=$('home').hidden;if(away&&!history.state?.away)history.pushState({away:1},'');else if(!away&&history.state?.away)history.back()}catch(e){}}).observe($('home'),{attributes:true,attributeFilter:['hidden']});
-addEventListener('popstate',()=>{if($('home').hidden&&!history.state?.away){if(P)closePz();else close()}});
+addEventListener('popstate',()=>{if($('home').hidden&&!history.state?.away){if($('spell'))closeSpell();else if(P)closePz();else close()}});
 try{if(history.state?.away)history.replaceState(null,'')}catch(e){}
 Season.apply();home();comeBack();
 }</script>
