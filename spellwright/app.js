@@ -33,7 +33,7 @@
   if (G.buyers) { delete G.buyers; G.xp = G.xp || G.made * 14; G.recipes = []; }
   if (G.room === undefined) G.room = 0;
   if (!G.fit) { const d = G.deco; G.fit = [['table', 'a1'], ['stand', 'b2'], ...(d.shelf ? [['wall', 'w1']] : []), ...(d.win ? [['stand', 'b0']] : []), ...(d.case ? [['case', 'b1']] : [])].map(([k, s]) => ({ i: G.id++, k, s })); delete d.shelf; delete d.win; delete d.case; }
-  G.shelf.forEach(o => { o.name = o.name || ITEMS[o.item].n; if (o.g === undefined) { o.g = o.over >= 3 ? 3 : o.over >= 1.6 ? 2 : 1; o.top = (o.words || []).slice(0, 3); o.text = 'It was made before the shop kept notes.'; o.n = (o.words || []).length; } });
+  G.shelf.forEach(o => { o.name = o.name || ITEMS[o.item].n; if (o.g === undefined) { o.g = o.over >= 3 ? 3 : o.over >= 1.6 ? 2 : 1; o.top = (o.words || []).slice(0, 3); o.text = 'It was made before the shop kept notes.'; o.n = (o.words || []).length; } if (o.v !== 2) { const t = Wares.story(K, { ...o, full: o.word ? K.nameOf(K.makeWord(o.word)) : '' }); o.name = t.name; o.text = t.text; o.v = 2; } });
   // Prices were ten times as high before copies and reputation
   if (!G.eco) { G.eco = 2; if (G.made || G.coins) { G.coins = Math.round(G.coins / 10); G.xp = Math.round(G.xp * .8); G.shelf.forEach(o => { o.price = Math.max(2, Math.round(o.price / 14)); }); } }
   // Strength comes from the workshop alone. Each paid level adds 2%
@@ -48,7 +48,7 @@
   const DECO = { lamps: ['Lanterns', 'Warm and welcoming.', 60, 1], plant: ['Dried herbs', 'It smells of summer.', 200, 2], rug: ['Festival flags', 'Every day is a fair.', 700, 2], sign: ['Guild sign', 'It glows after dark.', 9000, 4], stove: ['Scrying orb', 'It knows what they want.', 45000, 5], till: ['Enchanted till', 'Rings people up for you.', 1200, 4], helper: ['Assistant', 'Sells while you craft.', 5000, 6], night: ['Night shift', 'Sells a little while you are away.', 25000, 8], cat: ['Shop cat', 'It chose you.', 150000, 6] };
   // How well known the shop is, and so how many seconds pass between visitors
   const repAt = () => { let i = 0; while (i < E.rep.length - 1 && G.rep >= E.rep[i + 1][1]) i++; return i; }, repX = () => E.rep[repAt()][2], known = () => E.rep[repAt()][0], steps = () => repAt() + Object.keys(G.deco).filter(k => !/^(till|helper|night)$/.test(k)).length * 1.5 + G.room * 1.5, every = () => Math.max(E.least, E.visit * E.help ** steps()) * (G.dev ? .3 : 1);
-  const KIT = { size: ['Longer tray', 'Hold one more rune.', [400, 6000, 100000]], rolls: ['Quick hands', 'One more free redraw every spark.', [200, 10000]], forks: ['Tapping hammer', 'The crack starts with a branch.', [900, 30000]], glue: ['Dragon glue', 'Items can take one more flaw.', [8000]], tool: ['Curio shelf', 'Start every item with a relic.', [25000]] };
+  const KIT = { size: ['Longer tray', 'Hold one more rune.', [400, 6000, 100000]], rolls: ['Quick hands', 'One more free redraw every spark.', [200, 10000]], forks: ['Tapping hammer', 'The vein starts with a branch.', [900, 30000]], glue: ['Dragon glue', 'Items can take one more flaw.', [8000]], tool: ['Curio shelf', 'Start every item with a relic.', [25000]] };
 
   /* ---- customers ---- */
   const WANT = { A: 'animals', F: 'food', P: 'people', T: 'tools', L: 'light and fire', N: 'plants', W: 'wild places', C: 'clothes', H: 'buildings', V: 'things that travel', M: 'music and art', B: 'the body', $: 'money', S: 'materials', G: 'games', E: 'action', D: 'time', '!': 'curses', 8: 'long spells', X: 'J, Q, X and Z' };
