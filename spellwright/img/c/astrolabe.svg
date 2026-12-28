@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528" height="528" viewBox="-4 -4 528 528" fill="none">
+<defs><linearGradient id="astrolabe-1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="520" y2="520"><stop offset="0" stop-color="#8a76a8"/><stop offset="0.5" stop-color="#65588e"/><stop offset="1" stop-color="#7d6592"/></linearGradient></defs>
+<circle cx="260" cy="260" r="256" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="246" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="196" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="186" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="126" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="82" stroke="url(#astrolabe-1)" stroke-width="1.8"/><circle cx="260" cy="260" r="74" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M334 260L446 260" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M449.32 310.73L497.62 323.67" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M381.71 227.39L446 260L381.71 292.61" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="446" cy="260" r="3.6" fill="#a48db0"/>
+<path d="M369.12 323L421.08 353" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M398.59 398.59L433.95 433.95" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M381.71 292.61L421.08 353L349.1 349.1" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="421.08" cy="353" r="3.6" fill="#a48db0"/>
+<path d="M323 369.12L353 421.08" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M310.73 449.32L323.67 497.62" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M349.1 349.1L353 421.08L292.61 381.71" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="353" cy="421.08" r="3.6" fill="#a48db0"/>
+<path d="M260 334L260 446" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M209.27 449.32L196.33 497.62" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M292.61 381.71L260 446L227.39 381.71" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="260" cy="446" r="3.6" fill="#a48db0"/>
+<path d="M197 369.12L167 421.08" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M121.41 398.59L86.05 433.95" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M227.39 381.71L167 421.08L170.9 349.1" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="167" cy="421.08" r="3.6" fill="#a48db0"/>
+<path d="M150.88 323L98.92 353" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M70.68 310.73L22.38 323.67" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M170.9 349.1L98.92 353L138.29 292.61" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="98.92" cy="353" r="3.6" fill="#a48db0"/>
+<path d="M186 260L74 260" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M70.68 209.27L22.38 196.33" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M138.29 292.61L74 260L138.29 227.39" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="74" cy="260" r="3.6" fill="#a48db0"/>
+<path d="M150.88 197L98.92 167" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M121.41 121.41L86.05 86.05" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M138.29 227.39L98.92 167L170.9 170.9" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="98.92" cy="167" r="3.6" fill="#a48db0"/>
+<path d="M197 150.88L167 98.92" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M209.27 70.68L196.33 22.38" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M170.9 170.9L167 98.92L227.39 138.29" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="167" cy="98.92" r="3.6" fill="#a48db0"/>
+<path d="M260 186L260 74" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M310.73 70.68L323.67 22.38" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M227.39 138.29L260 74L292.61 138.29" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="260" cy="74" r="3.6" fill="#a48db0"/>
+<path d="M323 150.88L353 98.92" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M398.59 121.41L433.95 86.05" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M292.61 138.29L353 98.92L349.1 170.9" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="353" cy="98.92" r="3.6" fill="#a48db0"/>
+<path d="M369.12 197L421.08 167" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M449.32 209.27L497.62 196.33" stroke="url(#astrolabe-1)" stroke-width="1.8"/>
+<path d="M349.1 170.9L421.08 167L381.71 227.39" stroke="url(#astrolabe-1)" stroke-width="1.3"/>
+<circle cx="421.08" cy="167" r="3.6" fill="#a48db0"/>
+<path d="M260 200L263.67 251.13L281.21 238.79L268.87 256.33L320 260L268.87 263.67L281.21 281.21L263.67 268.87L260 320L256.33 268.87L238.79 281.21L251.13 263.67L200 260L251.13 256.33L238.79 238.79L256.33 251.13Z" stroke="url(#astrolabe-1)" stroke-width="1.4"/>
+<circle cx="260" cy="260" r="18" stroke="url(#astrolabe-1)" stroke-width="1.4"/>
+<path d="M506 260L516 260" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M504.65 285.71L514.6 286.76" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M500.62 311.15L510.41 313.23" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M493.96 336.02L503.47 339.11" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M484.73 360.06L493.87 364.12" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M473.04 383L481.7 388" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M459.02 404.6L467.11 410.47" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M442.81 424.61L450.25 431.3" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M424.61 442.81L431.3 450.25" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M404.6 459.02L410.47 467.11" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M383 473.04L388 481.7" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M360.06 484.73L364.12 493.87" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M336.02 493.96L339.11 503.47" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M311.15 500.62L313.23 510.41" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M285.71 504.65L286.76 514.6" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M260 506L260 516" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M234.29 504.65L233.24 514.6" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M208.85 500.62L206.77 510.41" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M183.98 493.96L180.89 503.47" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M159.94 484.73L155.88 493.87" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M137 473.04L132 481.7" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M115.4 459.02L109.53 467.11" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M95.39 442.81L88.7 450.25" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M77.19 424.61L69.75 431.3" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M60.98 404.6L52.89 410.47" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M46.96 383L38.3 388" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M35.27 360.06L26.13 364.12" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M26.04 336.02L16.53 339.11" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M19.38 311.15L9.59 313.23" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M15.35 285.71L5.4 286.76" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M14 260L4 260" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M15.35 234.29L5.4 233.24" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M19.38 208.85L9.59 206.77" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M26.04 183.98L16.53 180.89" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M35.27 159.94L26.13 155.88" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M46.96 137L38.3 132" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M60.98 115.4L52.89 109.53" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M77.19 95.39L69.75 88.7" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M95.39 77.19L88.7 69.75" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M115.4 60.98L109.53 52.89" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M137 46.96L132 38.3" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M159.94 35.27L155.88 26.13" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M183.98 26.04L180.89 16.53" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M208.85 19.38L206.77 9.59" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M234.29 15.35L233.24 5.4" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M260 14L260 4" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M285.71 15.35L286.76 5.4" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M311.15 19.38L313.23 9.59" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M336.02 26.04L339.11 16.53" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M360.06 35.27L364.12 26.13" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M383 46.96L388 38.3" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M404.6 60.98L410.47 52.89" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M424.61 77.19L431.3 69.75" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M442.81 95.39L450.25 88.7" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M459.02 115.4L467.11 109.53" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M473.04 137L481.7 132" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M484.73 159.94L493.87 155.88" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M493.96 183.98L503.47 180.89" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M500.62 208.85L510.41 206.77" stroke="url(#astrolabe-1)" stroke-width="1"/>
+<path d="M504.65 234.29L514.6 233.24" stroke="url(#astrolabe-1)" stroke-width="1"/>
+</svg>

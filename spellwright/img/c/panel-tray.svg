@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="666" height="184" viewBox="-4 -4 666 184" fill="none">
+<defs><linearGradient id="panel-tray-1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="176"><stop offset="0" stop-color="#2a2350"/><stop offset="1" stop-color="#231c46"/></linearGradient><linearGradient id="panel-tray-2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="176"><stop offset="0" stop-color="#4a4280"/><stop offset="1" stop-color="#3b3468"/></linearGradient></defs>
+<rect x="0" y="0" width="658" height="176" rx="18" fill="url(#panel-tray-1)"/>
+<rect x="0" y="0" width="658" height="176" rx="18" stroke="url(#panel-tray-2)" stroke-width="2"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="-4 -4 72 72" fill="none">
+<defs><linearGradient id="emblem-tinkerer-1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="64"><stop offset="0" stop-color="#e2c08e"/><stop offset="0.5" stop-color="#bd936a"/><stop offset="1" stop-color="#8d6a58"/></linearGradient></defs>
+<g><circle cx="32" cy="32" r="26" stroke="url(#emblem-tinkerer-1)" stroke-width="1.5"/><circle cx="32" cy="32" r="22" stroke="url(#emblem-tinkerer-1)" stroke-width="1"/><circle cx="32" cy="32" r="24" stroke="url(#emblem-tinkerer-1)" stroke-width="2.4" stroke-dasharray=".8 5.48" stroke-opacity="0.7"/></g>
+<path d="M32 0L33.74 7.06L32 12.5L30.26 7.06Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M52.86 11.14L50.87 15.6L45.79 18.21L48.4 13.13Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M64 32L56.94 33.74L51.5 32L56.94 30.26Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M52.86 52.86L48.4 50.87L45.79 45.79L50.87 48.4Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M32 64L30.26 56.94L32 51.5L33.74 56.94Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M11.14 52.86L13.13 48.4L18.21 45.79L15.6 50.87Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M0 32L7.06 30.26L12.5 32L7.06 33.74Z" fill="url(#emblem-tinkerer-1)"/>
+<path d="M11.14 11.14L15.6 13.13L18.21 18.21L13.13 15.6Z" fill="url(#emblem-tinkerer-1)"/>
+<g stroke="#e6bf82" stroke-width="7" stroke-opacity="0.07" stroke-linejoin="round" stroke-linecap="round"><path d="M16.96 36.75L22.46 20.79L32 24L41.54 20.79L47.04 36.75L32 48.5L16.96 36.75"/></g><g stroke="#e6bf82" stroke-width="5" stroke-opacity="0.07" stroke-linejoin="round" stroke-linecap="round"><path d="M16.96 36.75L22.46 20.79L32 24L41.54 20.79L47.04 36.75L32 48.5L16.96 36.75"/></g><g stroke="#e6bf82" stroke-width="3" stroke-opacity="0.07" stroke-linejoin="round" stroke-linecap="round"><path d="M16.96 36.75L22.46 20.79L32 24L41.54 20.79L47.04 36.75L32 48.5L16.96 36.75"/></g>
+<path d="M16.96 36.75L22.46 20.79L32 24L41.54 20.79L47.04 36.75L32 48.5L16.96 36.75" stroke="#e6c48e" stroke-width="1.3" stroke-linejoin="round"/>
+<circle cx="22.46" cy="20.79" r="2.8" fill="#fbe3b2"/>
+<circle cx="41.54" cy="20.79" r="2.8" fill="#fbe3b2"/>
+<circle cx="47.04" cy="36.75" r="2.8" fill="#fbe3b2"/>
+<circle cx="32" cy="48.5" r="2.8" fill="#fbe3b2"/>
+<circle cx="16.96" cy="36.75" r="2.8" fill="#fbe3b2"/>
+</svg>

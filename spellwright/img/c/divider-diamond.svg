@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="12" viewBox="0 0 700 12" fill="none">
+<defs><linearGradient id="divider-diamond-1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="345" y2="0"><stop offset="0" stop-color="#d6b184" stop-opacity="0"/><stop offset="0.6" stop-color="#d6b184" stop-opacity="0.75"/><stop offset="1" stop-color="#f0d3a0" stop-opacity="1"/></linearGradient><linearGradient id="divider-diamond-2" gradientUnits="userSpaceOnUse" x1="700" y1="0" x2="355" y2="0"><stop offset="0" stop-color="#d6b184" stop-opacity="0"/><stop offset="0.6" stop-color="#d6b184" stop-opacity="0.75"/><stop offset="1" stop-color="#f0d3a0" stop-opacity="1"/></linearGradient></defs>
+<path d="M0 6H345" stroke="url(#divider-diamond-1)" stroke-width="1.4"/>
+<path d="M355 6H700" stroke="url(#divider-diamond-2)" stroke-width="1.4"/>
+<path d="M350 1.4L354.6 6L350 10.6L345.4 6Z" fill="#f0d3a0"/>
+</svg>
