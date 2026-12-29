@@ -129,11 +129,38 @@
     return { name, text: `${o.word ? whenOf(o.word) : WHEN[o.item] || 'When used'}, ${!o.word && o.item === 'boots' ? 'the pair' : 'it'} ${pick(DOES[o.k] || DOES.q, h)}. ${why} ${pick(TAIL[o.g] || TAIL[1], h >>> 9)}` };
   };
 
+  // Mad libs names for finished items: [augment 1] [item] of [spell 1], then a sentence with spell 2 and augment 2. Strongest first. spellwright-src/playtest/names.js tries them out
+  const namer = K => { if (K.namer) return K.namer; const P = root.PAIRS || { ROOT: '', V: '', POOL: [''] }, known = w => !!K.look(w), ROOT = new Map(P.ROOT.split(' ').map(x => x.split(':'))), ACT = new Set(P.V.split(' ')), DESC = new Set(P.POOL[0].split(' ')), NM = K.db().names, NAMES = new Set(NM instanceof Map ? NM.keys() : NM || []), cap = s => s.replace(/(^|[ -])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+  // Little words that describe nothing. Used only when there is no other augment
+  const DULL = new Set('the a an and or but nor if than then when whom who whose which what that this these those though although while because since until unless as at by for from in into of off on onto to with within without about above across after against along among around before behind below beneath beside between beyond during except inside like near out outside over past through toward towards under up upon via i me my we us our you your he him his she her it its they them their be am is are was were been do does did has have had can could will would shall should may might must not no yes so such too very just also even ever never here there where why how again else yet still only yeah hey hello someday sometime anyone someone everyone nobody unlike away next each every some any all both few more most much many other same own per'.split(' '));
+  const OLD = Object.fromEntries('blew:blow drew:draw knew:know grew:grow threw:throw flew:fly ate:eat took:take gave:give came:come went:go ran:run swam:swim sang:sing rang:ring sank:sink drank:drink began:begin broke:break spoke:speak woke:wake chose:choose froze:freeze stole:steal drove:drive rode:ride wrote:write rose:rise shook:shake wore:wear tore:tear swore:swear got:get forgot:forget saw:see fell:fall hid:hide became:become withdrew:withdraw overtook:overtake undid:undo'.split(' ').map(x => x.split(':')));
+  // Names, days and months sound wrong after "the", so they are used only when nothing else is left
+  const NAMEY = w => NAMES.has(w) || /^(mon|tues|wednes|thurs|fri|satur|sun)days?$|^(january|february|april|june|july|august|september|october|november|december)$/.test(w), last = (l, f) => l.filter(w => !f(w)).concat(l.filter(f));
+  const PAST = /(ed|en|wn|ung|unk|orn)$/;
+  // The -ing form of a verb, but only one that is in the word list
+  const ing = v => [v + v.slice(-1) + 'ing', v.replace(/([^eoy])e$/, '$1') + 'ing', v + 'ing', v.replace(/ie$/, 'ying')].find(known);
+  // An augment as a describing word: grumpy, stealing, stolen, heavily enchanted
+  const desc = w => { if (FRONT.has(w) || /ing$/.test(w)) return w; if (/ly$/.test(w) && !DESC.has(w)) return w + ' enchanted'; if (known(w + 'est') || /er$/.test(w) && known(w.replace(/er$/, 'est')) || known(w.replace(/e$/, '') + 'est') || /est$/.test(w) && known(w.replace(/est$/, 'er'))) return w; if (OLD[w]) return ing(OLD[w]) || w; const r = ROOT.get(w) || w; if (!ACT.has(w) && !ACT.has(r)) return w; if (PAST.test(w) && r !== w) return w; if (DESC.has(w) && !K.db().verbs.has(w)) return w; return ing(r) || w; };
+  const many = w => { const o = NOUN.get(w); return o && !/^some |^the /.test(o.a) ? o.of : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's'; };
+  // one: the dog. more: the dogs. stuff: courage
+  const sort = w => { const o = NOUN.get(w); if (o) return o.w ? 'more' : /^some /.test(o.a) ? 'stuff' : 'one'; const r = ROOT.get(w); if (r && r !== w && /s$/.test(w) && many(r) === w) return 'more'; if (/[^s]s$/.test(w) && known(w.slice(0, -1)) && (K.look(w.slice(0, -1)) || {}).n) return 'more'; if (/men$|people$|children$|feet$|teeth$|mice$|geese$/.test(w)) return 'more'; return known(many(w)) ? 'one' : 'stuff'; };
+  const of = w => sort(w) === 'one' ? 'the ' + w : w, who = w => sort(w) === 'stuff' ? 'fans of ' + w : 'the ' + w;
+  // W = the dogs, A = the second augment, B = the first one, i = the item. it/its turn into they/their for boots
+  const LINES = ['Coveted by {W} for {its} {A} power.', 'Forged by {W} on {an A} night.', 'Stolen from {W} during {an A} party.', 'Banned by {W} for {A} behavior.', 'Traded to {W} for one {A} sandwich.', 'Feared by {W} ever since the {A} incident.', 'Lost by {W} in {an A} bet.', 'Blessed by {W} in {an A} ceremony.', 'Returned by {W}. The note just said “too {B}.”', 'Known to {W} as “the {A} one.”', 'Found by {W} in {an A} basement.', 'Voted most {A} {i} by {W}.'];
+  const pick = (l, h) => l[(h >>> 0) % l.length];
+  const madlib = o => { const own = new Set([o.item, ROOT.get(o.item)]), spells = last([...new Set(o.spells)].filter(w => !own.has(w) && !K.rudeWord(w)), NAMEY), a0 = [...new Set(o.augs)].filter(w => !K.rudeWord(w)), augs = last(a0, w => DULL.has(w));
+    const [s1, s2 = s1] = spells, [a1, a2] = augs.map(desc), more = sort(o.item) === 'more', h = K.hashOf(o.item + spells.join('') + augs.join('')), A = a2 || 'mysterious';
+    const name = `${a1 ? cap(a1) + ' ' : ''}${cap(o.item)}${s1 ? ' of ' + cap(of(s1)).replace(/^The /, 'the ') : ''}`, t = pick(a1 ? LINES : LINES.filter(l => !/B/.test(l)), h >>> 4), W = s2 ? who(s2) : 'nobody';
+    return { name, line: t.replace(/\{(an A|\w+)\}/g, (_, k) => ({ W, A, B: a1, 'an A': an(A), i: o.item, it: more ? 'them' : 'it', its: more ? 'their' : 'its' })[k]) }; };
+  if (root.PAIRS) K.namer = madlib; return madlib; };
+
   // Everything about a finished item. K is the crafting code, z the item that was made, S how it went
   const finish = (K, z, S) => {
     const L = w => K.look(w) || {}, sum = S.sum || {}, on = S.b, all = [...new Set(on.concat(on.flatMap(b => b.mods)).map(i => i.w))], X = [...new Set(K.crosses(S).map(c => c.w))], best = [...new Set(on.map(b => b.w))].sort((a, b) => (sum[b] || 0) - (sum[a] || 0) || K.powerOf(b) - K.powerOf(a));
     const tier = Math.max(1, K.tierOf(K.heldOf(S))), q = score(S, X.length), g = Math.max(tier - 1, grade(q)), lead = best.find(w => w !== z.word && w.length > 2) || best[0] || z.word || 'magic', k = K.abilityOf(lead);
-    const { name, text } = story(K, { item: z.item, word: z.word || '', full: z.word ? z.name : '', top: best.slice(0, 3), words: all, g, k });
+    // An augment's part of the power its spell added
+    const aug = {}; on.forEach(b => { const P = b.P + b.mods.reduce((n, m) => n + m.P, 0) || 1; b.mods.forEach(m => { aug[m.w] = (aug[m.w] || 0) + ((sum[b.w] || 0) + .001) * m.P / P; }); });
+    const { name, line: text } = namer(K)({ item: (z.word || K.ITEMS[z.item].n).toLowerCase(), spells: best, augs: Object.keys(aug).sort((a, b) => aug[b] - aug[a]) });
     const words = [...new Set(all.concat(best, S.seen || [], X))], base$ = z.price || K.ITEMS[z.item].price / 10, left = 1 + Math.min(10, (S.res.t + S.res.o + S.res.m) / 6) / 100;
     return { v: 2, item: z.item, word: z.word || '', name, text, g, tier, held: K.heldOf(S), q: +q.toFixed(2), top: best.slice(0, 3), words, n: on.length, x: X.length, cracks: S.flaws, k, price: Math.max(1, Math.round(base$ * GRADE[g][1] * TIER[tier] * left)) };
   };
