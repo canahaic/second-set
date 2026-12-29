@@ -21,7 +21,7 @@
   const curve = (n, most, half) => { const f = Q.Rules.full; return n < f ? n / f * most * f / (f + half) : most * (n / (n + half) + Q.Rules.slow * Math.max(0, Math.log2(n / (10 * half)))); }, past = (n, most) => Math.min(n, most) + Math.max(0, n - most) * Q.Rules.past, whole = Math.round, pc = x => whole(x * 100) + '%', s = n => n === 1 ? '' : 's';
   const RULE = {
     base: [.5, 'Power each pulse, per strength'], two: [.65, 'Share with two abilities'], three: [.45, 'Share with three abilities'],
-    need: [40, 'Needed in both abilities to ascend'], twice: [4, 'Ascended abilities are multiplied by'], line: [.25, 'Crossword gives its own spells'], aura: [.1, 'Crossword letter gives spells touching it'], curse: [1.4, 'Cursed words are multiplied by'], full: [40, 'Percentages rise evenly up to this number'], sigil: [.5, 'A spell on a sigil is stronger by'],
+    need: [40, 'Needed in both abilities to ascend'], twice: [4, 'Ascended abilities are multiplied by'], line: [.25, 'Crossword gives its own spells'], aura: [.1, 'Crossword letter gives spells touching it'], curse: [1.5, 'Cursed words are multiplied by'], risk: [.1, 'Chance for a cursed spell to shatter, for each square off the vein'], risky: [.5, 'The most that chance can be'], full: [40, 'Percentages rise evenly up to this number'], sigil: [.5, 'A spell on a sigil is stronger by'],
     slow: [.05, 'Percentages: what each doubling adds once they level off'], past: [.5, 'Counts: what each one past the most is worth'],
     long: [3, 'Spells and augments: what the extra power of runes past the fourth is multiplied by'], level: [1.5, 'Crosswords of 5 runes or more: how quickly longer ones level off'], match: [5, 'Best matches: the augment is stronger by'], low: [3, 'Weakest matches: stronger by']
   };
@@ -206,8 +206,8 @@
   const themed = (S, w) => { const q = Q.Items, t = S.twist; return t === 'book' && w.length > 5 ? 1 + q.book : t === 'mirror' && twin(w) ? 1 + q.mirror : t === 'locket' && w && w[0] === w[w.length - 1] ? 1 + q.locket : 1; };
 
   /* ---- words ---- */
-  const CATCH = ['', 'It holds only one augment.', 'It gets a quarter less magic.', 'It is 15% weaker.'], CATCH2 = ['', 'It fills both augment slots.', 'Its spell gets 10% less magic.'], SLOTS = 2;
-  const slots = S => SLOTS + has(S, 'slot'), share = (S, ab) => ab.length > 1 && has(S, 'key') ? relic('key').share : [1, 1, G.two, G.three][ab.length], room = (b, n = SLOTS) => (b.ck && b.odd === 1 ? 1 : n) - (b.mods || []).reduce((n, m) => n + (m.ck && m.odd === 1 ? SLOTS : 1), 0);
+  const SLOTS = 2;
+  const slots = S => SLOTS + has(S, 'slot'), share = (S, ab) => ab.length > 1 && has(S, 'key') ? relic('key').share : [1, 1, G.two, G.three][ab.length], room = (b, n = SLOTS) => n - (b.mods || []).length;
   // How good a match is, from its place in the list of 150: the first 50 are worth the most, then it falls in a straight line
   const bonusOf = i => i < 0 ? 0 : i < 50 ? Q.Rules.match : Q.Rules.match - (Q.Rules.match - Q.Rules.low) * (i - 49) / 101;
   // The words of a spell, its own first, each with the letters that had starlight when it was spelled: [letter, ability, level]
@@ -217,7 +217,7 @@
   // Three abilities to choose from. They stay the same until one is taken, whichever letter it is for
   const starOffer = roll => { const left = [...Object.keys(A), ALL], out = []; while (out.length < 3) { const odds = left.map(k => LIGHTS.includes(k) ? Q.Starlight.light : 1); let r = roll() * odds.reduce((a, b) => a + b, 0), i = 0; while (i < left.length - 1 && (r -= odds[i]) >= 0) i++; out.push(left.splice(i, 1)[0]); } return out; };
   // Every word on a spell with the strength it brings. more is what crosswords and meals add
-  const wordsOn = (S, b, ate = 0, more = []) => [{ w: b.word, ab: b.ab, P: worth(S, b.word, b.P, b.ck, b.odd === 3) + ate * (b.ck ? G.curse * (b.odd === 3 ? .85 : 1) : 1) }, ...(b.mods || []).map(m => ({ w: m.w, ab: m.ab, bonus: m.bonus, P: wordy(S, m.w, m.P) * (1 + (m.bonus || 0) * (has(S, 'poet') ? relic('poet').by : 1)) * (m.ck ? G.curse : 1) })), ...shine(S, b.stars), ...(b.mods || []).flatMap(m => shine(S, m.stars)), ...(b.kept || []), ...more];
+  const wordsOn = (S, b, ate = 0, more = []) => [{ w: b.word, ab: b.ab, P: worth(S, b.word, b.P, b.ck) + ate * (b.ck ? G.curse : 1) }, ...(b.mods || []).map(m => ({ w: m.w, ab: m.ab, bonus: m.bonus, P: wordy(S, m.w, m.P) * (1 + (m.bonus || 0) * (has(S, 'poet') ? relic('poet').by : 1)) * (m.ck ? G.curse : 1) })), ...shine(S, b.stars), ...(b.mods || []).flatMap(m => shine(S, m.stars)), ...(b.kept || []), ...more];
   // The spell's strength and each ability's number. A soul (starlight, or what a Leviathan ate) brings abilities but no strength.
   // Feast that comes only from starlight doesn't eat until its number is enough to ascend, or a common letter would set your spells on each other
   const tally = (S, b, words) => { let P = 0; const n = {}; words.forEach(w => { if (!w.soul) P += w.P; w.ab.forEach(k => { n[k] = (n[k] || 0) + w.P * share(S, w.ab); }); }); const step = n.e ? curve(n.e * bought(S, 'e'), of(S, 'e').most, of(S, 'e').half) : 0, up = 1 + step * past(b.age || 0, of(S, 'e').times); for (const k in n) n[k] *= up * bought(S, k); return { P: P * up, n, step, grown: up - 1, hungry: n.w > 0 && (n.w >= needs(S) || words.some(w => !w.star && w.ab.includes('w'))) }; };
@@ -225,8 +225,10 @@
   // The extra power a word gets for its runes past the fourth. Spells and augments get it RULE.long times over, crosswords once and then less and less for longer ones.
   // Long crosswords already reach more spells and hold shorter words that count too
   const LONG = [3.4, 6.8, 9, 9, 7, 5, 4, 3], extra = w => { let t = 0; for (let i = 0; i < w.length - 4; i++) t += LONG[Math.min(i, 7)]; return t; }, leveled = (w, P) => w.length < 5 ? P : P * (4 / w.length) ** G.level;
-  // A word's strength right now, with the relics, the item's rule and the curse. weak is a cursed spell whose catch is being weaker
-  const worth = (S, w, P, ck, weak) => wordy(S, w, P) * (ck ? G.curse * (weak ? .85 : 1) : 1);
+  // A word's strength right now, with the relics, the item's rule and the curse.
+  const worth = (S, w, P, ck) => wordy(S, w, P) * (ck ? G.curse : 1);
+  // The chance that a spell shatters after an Enchant. Only a cursed one, or one with a cursed augment, and only off the vein. Farther away is worse
+  const risk = (S, b) => { if (!b.ck && !(b.mods || []).some(m => m.ck)) return 0; const d = Math.min(...S.vein.flat().concat(S.taps || []).map(i => Math.max(Math.abs(i % 10 - b.x), Math.abs((i / 10 | 0) - b.y)))); return Math.min(G.risky, G.risk * d); };
 
   /* ---- the board ---- */
   const touching = (L, b, far = 2) => L.filter(c => c !== b && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) < far), inLine = (b, c) => c !== b && (c.x === b.x || c.y === b.y);
@@ -256,7 +258,7 @@
     // Sigils and relics. They make everything the spell does stronger, but come too late to count toward Ascension
     const e = { S, L, sorts: new Set(L.flatMap(b => b.ab)).size, firsts: new Set(L.map(b => (b.word || '')[0]).filter(Boolean)).size, up: L.filter(b => by[b.id].titles.length).length };
     const onSigil = b => (S.dbl || []).some(i => { const x = Math.abs(i % 10 - b.x) + Math.abs((i / 10 | 0) - b.y); return !x || x === 1 && has(S, 'star'); });
-    S.b.forEach(b => { const o = by[b.id], h = F.get(b.id); o.extra = (onSigil(b) ? G.sigil : 0) + (S.like && o.n[S.like] ? 'up'.includes(S.like) ? Q.Items.some : Q.Items.like : 0) + held(S).reduce((n, c) => n + (RELICS[c].boost ? RELICS[c].boost(relic(c), b, o, e) : 0), 0); o.last = has(S, 'thick') ? 1 + relic('thick').more : 1; const up = (1 + o.up) * (1 + o.extra); o.q = {}; for (const k in o.n) o.q[k] = of(S, k); o.at = h; o.on = !!h && h.deep === 0; o.f = h ? Math.max(.05, h.f) * (b.ck && b.odd === 2 ? .75 : 1) * (b.mods || []).reduce((n, m) => n * (m.ck && m.odd === 2 ? .9 : 1), 1) : 0; o.pow = o.P * up; o.num = {}; for (const k in o.n) o.num[k] = o.n[k] * up; });
+    S.b.forEach(b => { const o = by[b.id], h = F.get(b.id); o.extra = (onSigil(b) ? G.sigil : 0) + (S.like && o.n[S.like] ? 'up'.includes(S.like) ? Q.Items.some : Q.Items.like : 0) + held(S).reduce((n, c) => n + (RELICS[c].boost ? RELICS[c].boost(relic(c), b, o, e) : 0), 0); o.last = has(S, 'thick') ? 1 + relic('thick').more : 1; const up = (1 + o.up) * (1 + o.extra); o.q = {}; for (const k in o.n) o.q[k] = of(S, k); o.at = h; o.on = !!h && h.deep === 0; o.f = h ? Math.max(.05, h.f) : 0; o.pow = o.P * up; o.num = {}; for (const k in o.n) o.num[k] = o.n[k] * up; });
     const pool = L.reduce((t, b) => t + (by[b.id].f ? by[b.id].ward : 0), 0); L.forEach(b => { by[b.id].pool = pool; });
     return { by, X, gone, saves: savesIn(S, pool) };
   };
@@ -310,5 +312,5 @@
       if (end < 0) root.Craft.branch(S); else { const p = []; for (let i = end; i >= 0; i = from.get(i)) p.unshift(i); S.vein.push(p); } } };
 
   // word(w) comes from the page: { ab, P, ck } for a real word, or null
-  root.Rules = { word: () => null, A, SIGN, FORMS, LISTS, Q, tune, changed, CATCH, CATCH2, SLOTS, slots, needs, RELICS, TIER, topOf, nextOf, starName, amount, starsIn, starOffer, room, bonusOf, extra, touching, stats, strike, light, gather, after, crack, bought, shopCost, worth, share };
+  root.Rules = { word: () => null, A, SIGN, FORMS, LISTS, Q, tune, changed, risk, SLOTS, slots, needs, RELICS, TIER, topOf, nextOf, starName, amount, starsIn, starOffer, room, bonusOf, extra, touching, stats, strike, light, gather, after, crack, bought, shopCost, worth, share };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -19,13 +19,42 @@
 /* the rune tray */
 .tb-t{background:none;border:0 solid #0000;border-image:url(img/c/panel-tray.svg) 30 fill/15px/2px}
 .tb-r button{background:url(img/c/rune.svg) center/100% 100% no-repeat;color:#1c1438;font-family:Philosopher,Georgia,serif;font-size:26px;border-radius:6px;box-shadow:0 2px 0 #0b0720}
-.tb-r .lv1{background-image:url(img/c/rune1.svg);background-color:#0000}.tb-r .lv2{background-image:url(img/c/rune2.svg);background-color:#0000}.tb-r .lv3{background-image:url(img/c/rune3.svg);background-color:#0000}.tb-r .lv4{background-image:url(img/c/rune4.svg);background-color:#0000}
+.tb-r .lv1{background:url(img/c/rune1.svg) center/100% 100% no-repeat}.tb-r .lv2{background:url(img/c/rune2.svg) center/100% 100% no-repeat}.tb-r .lv3{background:url(img/c/rune3.svg) center/100% 100% no-repeat}.tb-r .lv4{background:url(img/c/rune4.svg) center/100% 100% no-repeat}
 .tb-r sub{color:#4e4352}.tb-r .wk-ct{background:#563d98}
 .tb-r .out{background:#3a3168;color:#8a80bd}.tb-r .out sub{color:#8a80bd}.tb-r .tb-es,.wk-es.wk-es{background:#171039;box-shadow:inset 0 0 0 1px #352c62;border-radius:6px}
 .tb-r.many button{font-size:20px}.tb-r.sort .held{box-shadow:0 8px 14px #0009}
 #pb .tb-w [data-u]{background:url(img/c/rune.svg) center/100% 100% no-repeat;color:#1c1438;font-family:Philosopher,Georgia,serif;border-radius:6px;box-shadow:0 2px 0 #0b0720}
-#pb .tb-w .lv1{background-image:url(img/c/rune1.svg);background-color:#0000}#pb .tb-w .lv2{background-image:url(img/c/rune2.svg);background-color:#0000}#pb .tb-w .lv3{background-image:url(img/c/rune3.svg);background-color:#0000}#pb .tb-w .lv4{background-image:url(img/c/rune4.svg);background-color:#0000}
+#pb .tb-w .lv1{background:url(img/c/rune1.svg) center/100% 100% no-repeat}#pb .tb-w .lv2{background:url(img/c/rune2.svg) center/100% 100% no-repeat}#pb .tb-w .lv3{background:url(img/c/rune3.svg) center/100% 100% no-repeat}#pb .tb-w .lv4{background:url(img/c/rune4.svg) center/100% 100% no-repeat}
 #pb .wk-i.wk-i .wk-lt.wk-lt,#pb .wk .wk-i .wk-abc button{background:url(img/c/rune.svg) center/100% 100% no-repeat;color:#1c1438;border-radius:6px;box-shadow:0 2px 0 #0b0720;font-family:Philosopher,Georgia,serif}
+/* runes with an ability: dark enamel in a bright rim */
+:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b):is(.lv1,.lv2,.lv3,.lv4){color:#fff8e6;text-shadow:0 1px 2px #120d29,0 0 5px #120d2999}
+:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b):is(.lv1,.lv2,.lv3,.lv4) sub.sub,:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk .wk-i.wk-i .wk-r3 b):is(.lv1,.lv2,.lv3,.lv4) sub{color:#fff8e6}:is(.lv1,.lv2,.lv3,.lv4):not(.out)>.wk-la path{fill:#fff3d0}:is(.lv1,.lv2,.lv3,.lv4)>.wk-la{filter:drop-shadow(0 1px 1px #120d29)}
+:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b).lv1{box-shadow:0 2px 0 #0b0720,0 0 6px #8a72e566}:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b).lv2{box-shadow:0 2px 0 #0b0720,0 0 8px #cfdcff80}:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b).lv3{box-shadow:0 2px 0 #0b0720,0 0 10px #ffc95a99}:is(.tb-r button:not(.out),#pb .tb-w [data-u],#pb .wk-i.wk-i .wk-r3 b).lv4{box-shadow:0 2px 0 #0b0720,0 0 13px #7fe9ffbb}
+/* pick one of three runes */
+#pb .wk-r3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}#pb .wk .wk-i .wk-r3 button{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;padding:12px 5px 10px;border-radius:9px;background:linear-gradient(#2f2758,#262049);box-shadow:inset 0 0 0 1px #6a60a6;color:#d8cff0}
+#pb .wk-i.wk-i .wk-r3 b{position:relative;display:grid;place-items:center;width:min(74px,90%);height:52px;border-radius:6px;background:url(img/c/rune.svg) center/100% 100% no-repeat;box-shadow:0 2px 0 #0b0720;color:#1c1438;font:700 29px/1 Philosopher,Georgia,serif}#pb .wk-i.wk-i .wk-r3 sub{position:absolute;right:6px;bottom:5px;font:600 11px/1 Figtree,sans-serif;color:#4e4352}
+#pb .wk-i.wk-i .wk-r3 b.lv1{background-image:url(img/c/rune1.svg)}#pb .wk-i.wk-i .wk-r3 b.lv2{background-image:url(img/c/rune2.svg)}#pb .wk-i.wk-i .wk-r3 b.lv3{background-image:url(img/c/rune3.svg)}#pb .wk-i.wk-i .wk-r3 b.lv4{background-image:url(img/c/rune4.svg)}
+#pb .wk-r3 small{font:600 12.5px/1.25 Figtree,sans-serif}
+/* linked words in the popups (a tapped relic, say) were dark on dark */
+#pb .wk-pop.wk-pop :is(.wk-kw,strong,b,h4){color:#fff3d6}
+#pb .wk-pop.wk-pop .wk-kw{text-decoration-color:#e6bf82}
+
+/* moving a spell: what it does to the spell and to the whole item */
+.wk-vd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.wk-vd>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;padding:6px 12px 7px;border-radius:10px;background:#0f0a2a;box-shadow:inset 0 0 0 1px #4f4788}
+#pb .wk-i.wk-i .wk-vd small{color:#b9b0e0;font-size:12.5px}
+#pb .wk-i.wk-i .wk-vd b{grid-area:2/1/3/3;color:#fff3d6;font:800 21px/1.15 Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-vd s{font-size:13px;font-weight:600;opacity:.6}
+#pb .wk-i.wk-i .wk-vd em{font-style:normal;font-weight:800;font-size:14px;color:#b9b0e0;white-space:nowrap}
+.wk-vd>.up{background:#123c2b;box-shadow:inset 0 0 0 1.5px #4fb283}
+#pb .wk-i.wk-i .wk-vd .up em{color:#8ff0bd}
+.wk-vd>.dn{background:#4a1626;box-shadow:inset 0 0 0 1.5px #d0607a}
+#pb .wk-i.wk-i .wk-vd .dn em{color:#ffb3c0}
+#pb .wk .wk-i.wk-i .wk-sh button.up:not(#x){background:#1b4a36;box-shadow:inset 0 0 0 1px #4fb283}
+#pb .wk .wk-i.wk-i .wk-sh button.dn:not(#x){background:#541c2d;box-shadow:inset 0 0 0 1px #d0607a}
+#pb .wk .wk-i.wk-i .wk-sh button.up:not(#x) em{color:#8ff0bd}
+#pb .wk .wk-i.wk-i .wk-sh button.dn:not(#x) em{color:#ffb3c0}
+
 /* the bottom row */
 .tb-f button{color:#b9afdc}.tb-f em,.tb-e button,#pb .tb-e button{color:#f0d3a0}.tb-f .dot{background:#f0d3a0;box-shadow:0 0 6px #f0d3a0}
 .tb-f .pen{background:none;border:0 solid #0000;border-image:var(--btn1);color:#f8e3b8;font-family:Philosopher,Gelasio,Georgia,serif;font-size:21px;box-shadow:none}.tb-f .pen:active{border-image-source:url(img/c/btn-primary-pressed.svg);transform:translateY(1px);box-shadow:none}
