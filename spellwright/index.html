@@ -4,7 +4,7 @@
 <meta name="description" content="Craft magical items with words, then sell them in your shop.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2a1838"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Gelasio:wght@600;700&family=Cinzel:wght@600;700&family=Philosopher:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Gelasio:wght@600;700&family=Cinzel:wght@600;700&family=Philosopher:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root,:root[data-theme]{color-scheme:dark;--night:#2b1a35;--wall:#3a2544;--plank:#4d3040;--cream:#fbf1dc;--ink:#33244a;--soft:#cdbcd2;--amber:#ffc65c;--deep:#7a3f12;--bad:#ff9d8a}
 *{box-sizing:border-box;min-width:0}
@@ -679,8 +679,20 @@ body{font-variant-numeric:lining-nums}h1,h2,h3,.go,.pl,.rc b{font-variant-numeri
 @media(min-width:760px) and (min-aspect-ratio:1/1){.tb-b{max-width:1080px}.wk>.tb-z{grid-area:1/2}.wk>.tb-t{grid-area:3/2}.wk>.tb-f{grid-area:4/2}.wk>.wk-b.wk-b{width:min(calc(100dvh - 78px),calc(100vw - 490px),680px)}}
 @media(min-width:760px) and (min-aspect-ratio:1/1) and (min-height:720px){.tb-r{--rh:60px}.tb-r button{font-size:29px}.tb-f{height:62px}.tb-f .pen{height:52px}}
 </style><link rel="stylesheet" href="celestial.css"></head>
-<body><div id="app"></div><div id="pz" class="folio themed" hidden></div>
-<script src="lexicon.js"></script><script src="powers.js"></script><script src="traits.js"></script><script src="atlas.js"></script><script src="cargo-art.js"></script><script src="toons.js"></script><script src="rigs.js"></script><script src="pics-data.js"></script><script src="pics.js"></script><script src="folk.js"></script><script src="art.js"></script><script src="words.js"></script><script src="rules.js"></script><script src="craft.js"></script><script src="wares.js"></script><script src="room.js"></script>
-<script src="app.js"></script>
-<script src="matches.js" async></script>
+<body><div id="load" role="status"><b>Spellwright</b><i></i><span>Loading...</span></div><style>#load{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;background:#120d29;color:#b9b0e0;font:600 16px Figtree,system-ui,sans-serif;text-align:center}#load b{font:700 40px/1.1 Cinzel,Gelasio,Georgia,serif;color:#f8e3b6}#load i{width:150px;height:3px;border-radius:3px;background:linear-gradient(90deg,#4f4788 30%,#e6bf82 50%,#4f4788 70%) 0 0/300% 100%;animation:ld 1.4s linear infinite}#load button{padding:10px 22px;border-radius:10px;background:#5a3fa8;color:#fff3d6}@keyframes ld{from{background-position:150% 0}to{background-position:0 0}}</style><div id="app"></div><div id="pz" class="folio themed" hidden></div>
+<script>
+// The loading screen is drawn first, then the game starts. The big list of matches and the offline copy come after that, so they never hold it up
+(() => {
+  const box = document.getElementById('load'), add = (src, ok, bad) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad || ok; document.body.append(s); };
+  const fail = () => { if (!box.isConnected) return; box.innerHTML = '<b>Spellwright</b><span>It could not load.</span><button>Try again</button>'; box.lastChild.onclick = () => location.reload(); };
+  const offline = () => {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:' || /claude/.test(location.hostname)) return;
+    const had = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {});
+    // A newer version is ready: switch to it, but only from the title screen
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && document.getElementById('title')) location.reload(); });
+  };
+  let went = 0; const start = () => { if (went++) return; let broke = 0; const err = () => { broke = 1; }; addEventListener('error', err); ['lexicon.js', 'powers.js', 'traits.js', 'atlas.js', 'cargo-art.js', 'toons.js', 'rigs.js', 'pics-data.js', 'pics.js', 'folk.js', 'art.js', 'words.js', 'rules.js', 'craft.js', 'wares.js', 'room.js'].forEach(f => { const s = document.createElement('script'); s.src = f; s.async = false; s.onerror = fail; document.body.append(s); }); add('app.js', () => { removeEventListener('error', err); if (broke) return fail(); box.remove(); add('matches.js', offline); }, fail); };
+  requestAnimationFrame(() => setTimeout(start, 30)); setTimeout(start, 400);
+})();
+</script>
 </body></html>
