@@ -1,5 +1,6 @@
 // Twenty-two longer puzzles. make(rng, level, date) builds one from a seed, so a date always gives the same puzzle.
 // mount(el, puzzle, ui) draws it. ui.done() ends it, ui.say(text) shows a message, ui.miss() counts a mistake.
+// What it returns can save() the moves so far as plain data, and load() them again on a fresh board.
 (function (root) {
   const K = root.Gen.kit, Lex = root.Lex, cap = K.cap;
   function seeded(text) { let h = 1779033703; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; let a = h >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -53,7 +54,7 @@
       ui.keys(el.querySelector('.keys'), key);
       el.addEventListener('click', e => { const c = e.target.closest('.xw [data-i]'), p = e.target.closest('[data-p]'), n = e.target.closest('[data-n]'); if (c) { const i = +c.dataset.i, own = z.put.filter(q => q.c.includes(i)); a = a.c[k] === i && own.length > 1 ? own.find(q => q !== a) : own.includes(a) ? a : own[0]; k = a.c.indexOf(i); } else if (p) { a = z.put[p.dataset.p]; k = Math.max(0, a.c.findIndex(i => !v[i])); } else if (n) { a = z.put[(z.put.indexOf(a) + +n.dataset.n + z.put.length) % z.put.length]; k = 0; } else return; draw(); });
       draw(); const fill = i => { v[i] = z.sol[i]; lock.add(i); };
-      return { hint() { const bad = z.sol.map((s, i) => i).filter(i => v[i] && v[i] !== z.sol[i]); if (bad.length) { bad.forEach(i => v[i] = ''); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'letter' : 'letters'}.`); } else fill(a.c.find(i => !v[i]) ?? z.sol.findIndex((s, i) => s && !v[i])); if (!test()) draw(); }, solve() { z.sol.forEach((s, i) => s && fill(i)); test(); } };
+      return { save: () => ({ v, l: [...lock], a: z.put.indexOf(a), k }), load(s) { s.v.forEach((x, i) => v[i] = x); s.l.forEach(i => lock.add(i)); a = z.put[s.a]; k = s.k; draw(); }, hint() { const bad = z.sol.map((s, i) => i).filter(i => v[i] && v[i] !== z.sol[i]); if (bad.length) { bad.forEach(i => v[i] = ''); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'letter' : 'letters'}.`); } else fill(a.c.find(i => !v[i]) ?? z.sol.findIndex((s, i) => s && !v[i])); if (!test()) draw(); }, solve() { z.sol.forEach((s, i) => s && fill(i)); test(); } };
     }
   };
 
@@ -78,7 +79,7 @@
       const add = i => { if (got.has(i)) return; if (cur.length > 1 && cur[cur.length - 2] === i) cur.pop(); else if (!cur.includes(i) && (!cur.length || z.adj[cur[cur.length - 1]].includes(i))) cur.push(i); draw(); };
       const check = () => { const s = cur.map(i => z.g[i]).join(''), k = z.words.findIndex(w => w.w === s || w.w === [...s].reverse().join('')); if (k >= 0) { const same = z.words[k].path.every(i => cur.includes(i)); if (same) lock(k); else ui.say('Right word, but it bends a different way.'); } else if (cur.length > 3) ui.say('Not one of the words.'); cur = []; draw(); };
       let tapped = false; drag(el.querySelector('.bw'), i => { tapped = cur.length > 0; if (tapped && cur[cur.length - 1] === i) return check(); if (tapped && !z.adj[cur[cur.length - 1]].includes(i)) cur = []; add(i); }, i => { if (cur.length && cur[cur.length - 1] !== i) add(i); }, () => { const s = cur.map(i => z.g[i]).join(''); if (z.words.some(w => w.w === s || w.w === [...s].reverse().join('')) || (cur.length > 2 && !tapped)) check(); });
-      draw(); return { hint() { const k = z.words.findIndex((w, j) => got.get(w.path[0]) !== j); cur = z.words[k].path.slice(0, 2); draw(); ui.say(`A ${z.words[k].w.length}-letter word starts here.`); }, solve() { z.words.forEach((_, k) => lock(k)); draw(); } };
+      draw(); return { save: () => ({ f: [...new Set(got.values())] }), load(s) { s.f.forEach(k => z.words[k].path.forEach(i => got.set(i, k))); draw(); }, hint() { const k = z.words.findIndex((w, j) => got.get(w.path[0]) !== j); cur = z.words[k].path.slice(0, 2); draw(); ui.say(`A ${z.words[k].w.length}-letter word starts here.`); }, solve() { z.words.forEach((_, k) => lock(k)); draw(); } };
     }
   };
 
@@ -97,7 +98,7 @@
       const over = i => { if (act < 0) return; const p = paths[act], last = p[p.length - 1]; if (i === last) return; const at = p.indexOf(i); if (at >= 0) { p.length = at + 1; return draw(); } if (joined(act) || !z.adj[last].includes(i) || (dot[i] !== undefined && dot[i] !== act)) return; paths.forEach((q, k) => { const j = k !== act ? q.indexOf(i) : -1; if (j >= 0) q.length = j; }); p.push(i); draw(); };
       drag(el.querySelector('.cl'), i => { if (dot[i] !== undefined) { act = dot[i]; paths[act] = [i]; } else { act = paths.findIndex(p => p.includes(i)); if (act >= 0) paths[act].length = paths[act].indexOf(i) + 1; } draw(); }, over, () => { act = -1; if (paths.every((_, k) => joined(k))) { if (new Set(paths.flat()).size === N) ui.done(); else ui.say('All joined, but some squares are still empty.'); } });
       const same = (p, s) => p.length === s.length && s.every(i => p.includes(i));
-      draw(); return { hint() { const k = z.seg.findIndex((s, j) => !same(paths[j], s)); if (k < 0) return; z.seg[k].forEach(i => paths.forEach((q, j) => { const x = q.indexOf(i); if (x >= 0) q.length = x; })); paths[k] = z.seg[k].slice(); draw(); if (paths.every((_, j) => joined(j)) && new Set(paths.flat()).size === N) ui.done(); }, solve() { z.seg.forEach((s, k) => paths[k] = s.slice()); draw(); ui.done(); } };
+      draw(); return { save: () => ({ p: paths }), load(s) { s.p.forEach((p, k) => paths[k] = p); draw(); }, hint() { const k = z.seg.findIndex((s, j) => !same(paths[j], s)); if (k < 0) return; z.seg[k].forEach(i => paths.forEach((q, j) => { const x = q.indexOf(i); if (x >= 0) q.length = x; })); paths[k] = z.seg[k].slice(); draw(); if (paths.every((_, j) => joined(j)) && new Set(paths.flat()).size === N) ui.done(); }, solve() { z.seg.forEach((s, k) => paths[k] = s.slice()); draw(); ui.done(); } };
     }
   };
 
@@ -123,7 +124,7 @@
       const place = (i, t) => { clear(i); use[t] = i; v[i] = z.tray[t]; };
       el.addEventListener('click', e => { const c = e.target.closest('[data-c]'), t = e.target.closest('[data-t]'); if (c && z.blank.includes(+c.dataset.c)) { const i = +c.dataset.c; if (v[i] != null) clear(i); sel = i; draw(); } else if (t && !t.disabled) { if (v[sel] != null) clear(sel); place(sel, +t.dataset.t); step(); } });
       const fix = i => { clear(i); let t = z.tray.findIndex((x, k) => x === z.n[i] && use[k] < 0); if (t < 0) { t = z.tray.findIndex((x, k) => x === z.n[i] && z.n[use[k]] !== x); clear(use[t]); } place(i, t); };
-      draw(); return { hint() { const i = z.blank.find(i => v[i] !== z.n[i]); if (i !== undefined) { fix(i); step(); } }, solve() { z.blank.forEach(i => { if (v[i] !== z.n[i]) fix(i); }); step(); } };
+      draw(); return { save: () => ({ v, u: use, s: sel }), load(s) { s.v.forEach((x, i) => v[i] = x); s.u.forEach((x, i) => use[i] = x); sel = s.s; draw(); }, hint() { const i = z.blank.find(i => v[i] !== z.n[i]); if (i !== undefined) { fix(i); step(); } }, solve() { z.blank.forEach(i => { if (v[i] !== z.n[i]) fix(i); }); step(); } };
     }
   };
 
@@ -144,7 +145,7 @@
       const hue = MX(['#ffc928', '#2ecb71', '#ff7fab', '#b9a7ff']), draw = () => { el.querySelector('.fg').innerHTML = done.map(k => `<div class="row4" style="background:${hue[k]}"><b>${z.g[k].n}</b>${z.g[k].w.join(', ')}</div>`).join('') + tiles.map(t => `<button data-w="${t.w}" class="${sel.includes(t.w) ? 'on' : ''}" aria-pressed="${sel.includes(t.w)}">${t.w}</button>`).join(''); el.querySelector('.left').textContent = `Mistakes left: ${lives}`; el.querySelector('[data-a=go]').disabled = sel.length !== 4; };
       const lock = k => { done.push(k); tiles = tiles.filter(t => t.k !== k); sel = []; draw(); if (done.length === 4 && lives > 0) ui.done(); };
       el.addEventListener('click', e => { const w = e.target.closest('[data-w]'), a = e.target.closest('[data-a]'); if (w) { const x = w.dataset.w; if (sel.includes(x)) sel = sel.filter(y => y !== x); else if (sel.length < 4) sel.push(x); draw(); } else if (a && lives > 0) { if (a.dataset.a === 'mix') { tiles = K.shuf(tiles); draw(); } else if (a.dataset.a === 'none') { sel = []; draw(); } else { const ks = sel.map(x => tiles.find(t => t.w === x).k), key = sel.slice().sort().join(); if (ks.every(k => k === ks[0])) return lock(ks[0]); if (tried.has(key)) return ui.say('You already tried those four.'); tried.add(key); lives--; ui.miss(); const top = Math.max(...[0, 1, 2, 3].map(k => ks.filter(x => x === k).length)); ui.say(top === 3 ? 'One away.' : 'Not a group.'); draw(); if (!lives) { [0, 1, 2, 3].filter(k => !done.includes(k)).forEach(lock); ui.lost(); } } } });
-      draw(); return { hint() { const k = [0, 1, 2, 3].find(k => !done.includes(k)); ui.say(`One group is: ${z.g[k].n}.`); }, solve() { [0, 1, 2, 3].filter(k => !done.includes(k)).forEach(lock); } };
+      draw(); return { save: () => ({ t: tiles.map(t => t.w), s: sel, n: lives, d: done, x: [...tried] }), load(s) { tiles = s.t.map(w => z.tiles.find(t => t.w === w)); sel = s.s; lives = s.n; done.push(...s.d); s.x.forEach(k => tried.add(k)); draw(); }, hint() { const k = [0, 1, 2, 3].find(k => !done.includes(k)); ui.say(`One group is: ${z.g[k].n}.`); }, solve() { [0, 1, 2, 3].filter(k => !done.includes(k)).forEach(lock); } };
     }
   };
 
@@ -169,7 +170,7 @@
       const won = () => now.every((l, i) => l === z.sol[i]);
       const swap = (i, j) => { [now[i], now[j]] = [now[j], now[i]]; left--; sel = -1; draw(); if (won()) { over = true; ui.done(`with ${left} swaps left`); } else if (left <= 0) { over = true; z.sol.forEach((l, k) => now[k] = l); draw(); ui.lost(); } };
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || over) return; const i = +b.dataset.i; if (now[i] === z.sol[i]) return; if (sel < 0) sel = i; else if (sel === i) sel = -1; else return swap(sel, i); draw(); });
-      draw(); return { hint() { if (over) return; const i = now.findIndex((l, k) => l !== z.sol[k]), j = now.findIndex((l, k) => l === z.sol[i] && l !== z.sol[k]); swap(i, j); }, solve() { z.sol.forEach((l, k) => now[k] = l); draw(); over = true; ui.done(); } };
+      draw(); return { save: () => ({ n: now, l: left }), load(s) { s.n.forEach((x, i) => now[i] = x); left = s.l; draw(); }, hint() { if (over) return; const i = now.findIndex((l, k) => l !== z.sol[k]), j = now.findIndex((l, k) => l === z.sol[i] && l !== z.sol[k]); swap(i, j); }, solve() { z.sol.forEach((l, k) => now[k] = l); draw(); over = true; ui.done(); } };
     }
   };
 
@@ -206,7 +207,7 @@
       const draw = () => { el.querySelectorAll('.al [data-i]').forEach(b => { const i = +b.dataset.i, k = known.has(i), bad = z.sol >> i & 1; b.className = (k ? bad ? 'bad' : 'fine' : '') + (sel === i ? ' cur' : '') + (used.has(i) ? ' used' : ''); b.innerHTML = `<b>${z.nm[i]}</b><small>${z.jobs[i]}</small>${k ? `<em>${bad ? 'Guilty' : 'Innocent'}</em><q>${z.clues[i].s}</q>` : ''}`; }); el.querySelector('.act').classList.toggle('off', sel < 0); el.querySelector('.act p').textContent = sel < 0 ? 'Tap someone to judge them. Tap a clue you have used to dim it.' : `${z.nm[sel]} is:`; el.querySelector('.left').textContent = `${z.N - known.size} people left. Neighbors include diagonals.` + (wrong ? ` Mistakes: ${wrong}.` : ''); };
       const sure = i => { const f = c[0] >> i & 1; return c.every(x => (x >> i & 1) === f); }, open = i => { known.add(i); c = c.filter(HOLD(z.clues[i])); sel = -1; draw(); if (known.size === z.N) ui.done(wrong ? `with ${wrong} ${wrong === 1 ? 'mistake' : 'mistakes'}` : 'with no mistakes'); };
       el.addEventListener('click', e => { const b = e.target.closest('.al [data-i]'), v = e.target.closest('[data-v]'); if (b) { const i = +b.dataset.i; if (known.has(i)) { used.has(i) ? used.delete(i) : used.add(i); } else sel = sel === i ? -1 : i; draw(); } else if (v && sel >= 0) { if (!sure(sel)) { wrong++; ui.miss(); ui.say(`There is not enough evidence about ${z.nm[sel]} yet.`); draw(); } else if ((z.sol >> sel & 1) !== +v.dataset.v) { wrong++; ui.miss(); ui.say('The clues say otherwise.'); draw(); } else open(sel); } });
-      draw(); return { hint() { const i = [...Array(z.N).keys()].find(i => !known.has(i) && sure(i)); if (i !== undefined) { sel = i; draw(); ui.say(`You have enough to judge ${z.nm[i]}.`); } }, solve() { z.order.forEach(i => { if (!known.has(i)) open(i); }); } };
+      draw(); return { save: () => ({ k: [...known], u: [...used], w: wrong }), load(s) { s.k.forEach(i => { if (!known.has(i)) { known.add(i); c = c.filter(HOLD(z.clues[i])); } }); s.u.forEach(i => used.add(i)); wrong = s.w; draw(); }, hint() { const i = [...Array(z.N).keys()].find(i => !known.has(i) && sure(i)); if (i !== undefined) { sel = i; draw(); ui.say(`You have enough to judge ${z.nm[i]}.`); } }, solve() { z.order.forEach(i => { if (!known.has(i)) open(i); }); } };
     }
   };
 
@@ -232,7 +233,7 @@
       const test = () => { if (code.every(c => g[c] === real[c])) { over = true; el.querySelector('.by').textContent = z.by; draw(); ui.done(); } else { if (code.every(c => g[c])) ui.say('Every letter is filled, but something is off. Hint clears wrong letters.'); draw(); } };
       ui.keys(el.querySelector('.keys'), x => { if (over) return; const c = code[k]; if (x === '⌫') { if (!lock.has(c)) delete g[c]; return draw(); } if (lock.has(c)) { next(); return draw(); } const o = Object.keys(g).find(q => g[q] === x); if (o && lock.has(o)) return ui.say(`${x.toUpperCase()} is already placed.`); if (o) delete g[o]; g[c] = x; next(); test(); });
       el.querySelector('.cg').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !over) { k = +b.dataset.i; draw(); } });
-      draw(); return { hint() { const bad = Object.keys(g).filter(c => g[c] !== real[c]); if (bad.length) { bad.forEach(c => delete g[c]); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'letter' : 'letters'}.`); } else { const c = g[code[k]] ? code.find(c => !g[c]) : code[k]; g[c] = real[c]; lock.add(c); next(); } test(); }, solve() { code.forEach(c => g[c] = real[c]); test(); } };
+      draw(); return { save: () => ({ g, l: [...lock], k }), load(s) { Object.keys(g).forEach(c => delete g[c]); Object.assign(g, s.g); s.l.forEach(c => lock.add(c)); k = s.k; draw(); }, hint() { const bad = Object.keys(g).filter(c => g[c] !== real[c]); if (bad.length) { bad.forEach(c => delete g[c]); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'letter' : 'letters'}.`); } else { const c = g[code[k]] ? code.find(c => !g[c]) : code[k]; g[c] = real[c]; lock.add(c); next(); } test(); }, solve() { code.forEach(c => g[c] = real[c]); test(); } };
     }
   };
 
@@ -261,7 +262,7 @@
       const act = i => { if (over) return; if (pin.has(i)) return ui.say('That tile is already in place.'); if (sel < 0) sel = i; else if (sel === i) sel = -1; else return swap(sel, i); draw(); };
       drag(el.querySelector('.cd'), i => { from = to = i; }, i => { to = i; }, () => { if (from === to) act(from); else if (!over && !pin.has(from) && !pin.has(to)) swap(from, to); });
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !e.detail) act(+b.dataset.i); }); // keyboard
-      draw(); return { hint() { if (over) return; const i = now.findIndex((c, k) => c !== k); pin.add(i); swap(i, now.indexOf(i)); if (!over) ui.say('One tile is now locked in place.'); }, solve() { now.forEach((_, i) => now[i] = i); over = true; draw(); ui.done(); } };
+      draw(); return { save: () => ({ n: now, p: [...pin], m: moves }), load(s) { s.n.forEach((x, i) => now[i] = x); s.p.forEach(i => pin.add(i)); moves = s.m; draw(); }, hint() { if (over) return; const i = now.findIndex((c, k) => c !== k); pin.add(i); swap(i, now.indexOf(i)); if (!over) ui.say('One tile is now locked in place.'); }, solve() { now.forEach((_, i) => now[i] = i); over = true; draw(); ui.done(); } };
     }
   };
 
@@ -313,7 +314,7 @@
       };
       ui.keys(document.createElement('div'), c => { if (c === '⌫') return del(); const i = at(c); if (i >= 0) add(i); else ui.say(`There is no ${c.toUpperCase()} in this square.`); });
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), a = e.target.closest('[data-a]'); if (b) add(+b.dataset.i); else if (a && a.dataset.a === 'go') enter(); else if (a && a.dataset.a === 'del') del(); else if (a && a.dataset.a === 'more') again(); else if (a && a.dataset.a === 'show') { shown = true; bar(); } else if (a && !over && !busy) { words.length = 0; cur = []; draw(); ui.say('Fresh start.'); } });
-      bar(); draw(); return { enter, hint() {
+      bar(); draw(); return { enter, save: () => ({ w: words, c: cur, s: sols, h: hints, x: shown }), load(s) { words.push(...s.w); cur = s.c; sols.push(...s.s); hints = s.h; shown = s.x; bar(); draw(); }, hint() {
         if (over || busy) return; hints++; const [a, b] = z.best; if (hints === 1) return ui.say(`Two words can do it. The first has ${a.length} letters and starts with ${a[0].toUpperCase()}.`);
         if (hints === 2) return ui.say(`The second has ${b.length} letters. The first begins ${a.slice(0, 3).toUpperCase()}.`); if (words[0] !== a) { words.length = 0; accept(a); return ui.say(`The first word is ${cap(a)}. Your turn to finish.`); } words.length = 1; accept(b);
       }, solve() { words.length = 0; z.best.forEach(accept); } };
@@ -332,8 +333,9 @@
       const d = DAY(date), n = DEAL.length, half = n >> 1; return { sets: [[DEAL[wrap(d, n)]], [0, 1, 2, 3].map(k => DEAL[wrap(d * 4 + k + half, n)])] };
     },
     mount(el, z, ui) {
-      const done = new Set(); let four = 0, ans, tries, max, cur, busy = false, over = false, told;
-      const reset = f => { four = f; ans = z.sets[f]; tries = []; max = f ? 9 : 6; cur = ''; told = new Set(); over = false; build(); if (done.size) el.querySelector('.seg').remove(); };
+      const done = new Set(); const set = {}; let four = 0, ans, tries, max, cur, busy = false, over = false, told;
+      const pack = () => { if (tries) set[four] = over ? undefined : { t: tries, c: cur, h: [...told] }; };
+      const reset = f => { pack(); four = f; ans = z.sets[f]; const o = set[f] || { t: [], c: '', h: [] }; tries = o.t; max = f ? 9 : 6; cur = o.c; told = new Set(o.h); over = false; build(); if (done.size) el.querySelector('.seg').remove(); };
       const solved = k => tries.indexOf(ans[k]);
       const build = () => { h(el, `<div class="seg"><button data-m="0" aria-pressed="${!four}">One word</button><button data-m="1" aria-pressed="${!!four}">Four at once</button></div><div class="hq${four ? ' four' : ''}">${ans.map(() => `<div>${'<i></i>'.repeat(max * 5)}</div>`).join('')}</div><p class="left"></p><div class="keys"></div>`); const kb = el.querySelector('.keys'); ui.keys(kb, key); kb.lastChild.insertAdjacentHTML('afterbegin', '<button class="ent" data-a="go">Enter</button>'); draw(); };
       const COL = ['#fff', '#ffffff55', '#ffe14d', '#45cf80'];
@@ -349,9 +351,9 @@
       const finish = () => { over = true; done.add(four); draw(); el.querySelectorAll('.seg,.kb').forEach(x => x.remove()); };
       const enter = async () => { if (over || busy) return; const w = cur; if (w.length < 5) return ui.say('Five letters, please.'); if (tries.includes(w)) return ui.say('You already tried that.'); if (FULL.has(w) || ans.includes(w)) return play(w); busy = true; ui.say(`Checking ${cap(w)}…`); const ok = await lookUp(w); busy = false; if (!el.isConnected || over) return; if (ok) play(w); else ui.say(`${cap(w)} is not in the word list.`); };
       const key = c => { if (over || busy) return; if (c === '⌫') cur = cur.slice(0, -1); else if (cur.length < 5) cur += c; draw(); };
-      el.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if (e.target.closest('[data-a=next]')) { ui.resume(); reset(1 - four); ui.say(four ? 'Every guess counts on all four boards.' : 'One word, six guesses.'); } else if (e.target.closest('[data-a=go]')) enter(); else if (m && !over && !busy && +m.dataset.m !== four) { if (tries.length) return ui.say('Finish this one first, or go back and start again.'); reset(+m.dataset.m); } });
+      el.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if (e.target.closest('[data-a=next]')) { ui.resume(); reset(1 - four); ui.say(four ? 'Every guess counts on all four boards.' : 'One word, six guesses.'); } else if (e.target.closest('[data-a=go]')) enter(); else if (m && !over && !busy && +m.dataset.m !== four) reset(+m.dataset.m); });
       reset(0);
-      return { enter, hint() { if (over) return; const k = ans.findIndex((_, i) => solved(i) < 0), a = ans[k], known = new Set(tries.flatMap(g => [...g].map((c, i) => c === a[i] ? i : -1))), i = [2, 0, 4, 1, 3].find(i => !known.has(i) && !told.has(k + '-' + i)); if (i === undefined) return ui.say('You have every letter now.'); told.add(k + '-' + i); ui.say(`Letter ${i + 1}${four ? ` of word ${k + 1}` : ''} is ${a[i].toUpperCase()}.`); }, solve() { ans.forEach(a => over || tries.includes(a) || play(a)); }, four: () => reset(1) };
+      return { enter, save() { pack(); return { f: four, s: set, d: [...done] }; }, load(s) { Object.assign(set, s.s); s.d.forEach(f => done.add(f)); tries = null; reset(s.f); }, hint() { if (over) return; const k = ans.findIndex((_, i) => solved(i) < 0), a = ans[k], known = new Set(tries.flatMap(g => [...g].map((c, i) => c === a[i] ? i : -1))), i = [2, 0, 4, 1, 3].find(i => !known.has(i) && !told.has(k + '-' + i)); if (i === undefined) return ui.say('You have every letter now.'); told.add(k + '-' + i); ui.say(`Letter ${i + 1}${four ? ` of word ${k + 1}` : ''} is ${a[i].toUpperCase()}.`); }, solve() { ans.forEach(a => over || tries.includes(a) || play(a)); }, four: () => reset(1) };
     }
   };
 
@@ -370,7 +372,7 @@
       }
     },
     mount(el, z, ui) {
-      const ok = new Set(z.words), list = z.easy.filter(w => !NAMES.has(w)).sort(), all = list.reduce((n, w) => n + points(w), 0), saved = z.date && store()[z.date] || { w: [], t: 0 }, got = saved.w.slice(), peek = saved.p || {}, LV = ['Seed', 'Sprout', 'Leaf', 'Bud', 'Bloom', 'Bouquet', 'Whole garden'], AT = [0, .25, .5, .75, 1].map(k => Math.ceil(z.goal * k)).concat(Math.ceil((z.goal + all) / 2));
+      const ok = new Set(z.words), list = z.easy.filter(w => !NAMES.has(w)).sort(), all = list.reduce((n, w) => n + points(w), 0), saved = z.date && store()[z.date] || !z.date && ui.saved || { w: [], t: 0 }, got = saved.w.slice(), peek = saved.p || {}, LV = ['Seed', 'Sprout', 'Leaf', 'Bud', 'Bloom', 'Bouquet', 'Whole garden'], AT = [0, .25, .5, .75, 1].map(k => Math.ceil(z.goal * k)).concat(Math.ceil((z.goal + all) / 2));
       let out = z.out.slice(), cur = '', over = false, busy = false, won = false, shown = !!saved.x, sel = -1, sure = false, fresh = '';
       const sum = () => got.reduce((n, w) => n + points(w), 0), hidden = () => list.filter(w => !got.includes(w)), seven = w => bits(mask(w)) === 7, plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
       h(el, `<p class="trace" aria-live="polite"></p><div class="hb fl"><button class="mid" data-l="${z.mid}">${z.mid.toUpperCase()}</button>${out.map((_, i) => `<button data-o="${i}" style="--r:${i * 60}deg;left:${50 + 32 * Math.sin(i * Math.PI / 3)}%;top:${50 - 32 * Math.cos(i * Math.PI / 3)}%"></button>`).join('')}</div><div class="btns"><button class="go ln" data-a="del">Delete</button><button class="go ln" data-a="mix" aria-label="Shuffle the petals"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9.500M4 4v5.500h5.500M4 13a8 8 0 0 0 14.500 3.500L20 14.500M20 20v-5.500h-5.500"/></svg></button><button class="go ln" data-a="hint">Hint</button><button class="go" data-a="go">Enter</button></div><p class="left"></p><div class="meter"><i></i><b style="left:${z.goal / all * 100}%"></b></div><p class="nxt"></p><div class="foot"></div><div class="wg"></div><p class="xtra"></p><div class="btns end"></div>`);
@@ -402,7 +404,7 @@
         else if (k === 'show') { if (!sure) { sure = true; return grid(); } shown = true; keep(); const n = hidden().length; stop(); grid(); ui.done(`You found ${list.length - n} of ${list.length} words. The other ${n === 1 ? 'one is' : n + ' are'} outlined.`); }
       });
       won = sum() >= z.goal; draw(); if (shown || !hidden().length) stop(); grid(); if (won) ui.goal('', { live: true, quiet: true }); if (got.length) ui.say(over ? `You found ${list.length - hidden().length} of ${list.length} words here.` : `Welcome back. ${hidden().length} words are still hidden.`);
-      return { enter, secs: saved.t, hint, solve() { for (const w of list) if (!over && !got.includes(w)) accept(w); } };
+      return { enter, secs: saved.t, save: z.date ? null : () => ({ w: got, p: peek, x: shown ? 1 : 0 }), hint, solve() { for (const w of list) if (!over && !got.includes(w)) accept(w); } };
     }
   };
   function points(w) { return (w.length === 4 ? 1 : w.length) + (bits(mask(w)) === 7 ? 7 : 0); }
@@ -438,7 +440,7 @@
       const tap = i => { if (over || fixed.has(i)) return; st[i] = (st[i] + 1) % 3; draw(); };
       drag(el.querySelector('.qn'), i => { from = i; moved = false; }, i => { if (over || i === from && !moved) return; if (!moved) { moved = true; val = st[from] === 1 ? 0 : 1; if (st[from] !== 2) st[from] = val; } if (st[i] !== 2) st[i] = val; draw(); }, () => { if (!moved) tap(from); });
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !e.detail) tap(+b.dataset.i); if (e.target.closest('[data-a]') && !over) { st.forEach((_, i) => { if (!fixed.has(i)) st[i] = 0; }); draw(); } });
-      draw(); return { hint() { if (over) return; const wrong = put().filter(i => !sol.includes(i)); if (wrong.length) { wrong.forEach(i => st[i] = 1); ui.say(`${wrong.length === 1 ? `One ${PC(1)} was` : `${wrong.length} ${PC(2)} were`} in the wrong place, so I crossed ${wrong.length === 1 ? 'it' : 'them'} out.`); } else { const i = sol.find(i => st[i] !== 2); st[i] = 2; fixed.add(i); ui.say(`Here is one ${PC(1)}.`); } draw(); }, solve() { st.fill(0); sol.forEach(i => st[i] = 2); draw(); } };
+      draw(); return { save: () => ({ s: st, f: [...fixed] }), load(s) { s.s.forEach((x, i) => st[i] = x); s.f.forEach(i => fixed.add(i)); draw(); }, hint() { if (over) return; const wrong = put().filter(i => !sol.includes(i)); if (wrong.length) { wrong.forEach(i => st[i] = 1); ui.say(`${wrong.length === 1 ? `One ${PC(1)} was` : `${wrong.length} ${PC(2)} were`} in the wrong place, so I crossed ${wrong.length === 1 ? 'it' : 'them'} out.`); } else { const i = sol.find(i => st[i] !== 2); st[i] = 2; fixed.add(i); ui.say(`Here is one ${PC(1)}.`); } draw(); }, solve() { st.fill(0); sol.forEach(i => st[i] = 2); draw(); } };
     }
   };
 
@@ -462,7 +464,7 @@
       const flip = () => { pen = !pen; const b = el.querySelector('[data-a=pen]'); b.textContent = pen ? 'Notes on' : 'Notes off'; b.setAttribute('aria-pressed', pen); b.classList.toggle('ln', !pen); };
       el.addEventListener('click', e => { const c = e.target.closest('[data-i]'), n = e.target.closest('[data-n]'), a = e.target.closest('[data-a]'); if (over) return; if (c) { k = +c.dataset.i; draw(); } else if (n) set(+n.dataset.n); else if (a) a.dataset.a === 'del' ? set(0) : flip(); });
       const press = q => { if (over) return false; const d = { ArrowLeft: k % 6 ? -1 : 0, ArrowRight: k % 6 < 5 ? 1 : 0, ArrowUp: k > 5 ? -6 : 0, ArrowDown: k < 30 ? 6 : 0 }[q]; if (d !== undefined) { k += d; draw(); if (el.contains(document.activeElement)) cells[k].focus(); } else if (/^[1-6]$/.test(q)) set(+q); else if (q === 'Backspace' || q === 'Delete' || q === '0') set(0); else if (q === 'n') flip(); else return false; return true; };
-      draw(); return { press, hint() { if (over) return; const bad = S6.filter(i => v[i] && v[i] !== z.sol[i]); if (bad.length) { bad.forEach(i => v[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'number' : 'numbers'}.`); return draw(); } const e = S6.filter(i => !v[i]), i = v[k] ? e.sort((a, b) => bits(can(v, a)) - bits(can(v, b)))[0] : k; v[i] = z.sol[i]; lock.add(i); notes[i].clear(); k = i; test(); }, solve() { z.sol.forEach((x, i) => v[i] = x); test(); } };
+      draw(); return { press, save: () => ({ v, n: notes.map(q => [...q]), l: [...lock], k, p: pen }), load(s) { s.v.forEach((x, i) => v[i] = x); s.n.forEach((q, i) => q.forEach(x => notes[i].add(x))); s.l.forEach(i => lock.add(i)); k = s.k; if (s.p) flip(); draw(); }, hint() { if (over) return; const bad = S6.filter(i => v[i] && v[i] !== z.sol[i]); if (bad.length) { bad.forEach(i => v[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'number' : 'numbers'}.`); return draw(); } const e = S6.filter(i => !v[i]), i = v[k] ? e.sort((a, b) => bits(can(v, a)) - bits(can(v, b)))[0] : k; v[i] = z.sol[i]; lock.add(i); notes[i].clear(); k = i; test(); }, solve() { z.sol.forEach((x, i) => v[i] = x); test(); } };
     }
   };
 
@@ -532,7 +534,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       drag(el.querySelector('.px'), i => { if (!over) begin(i); }, i => { if (!over) { put(i); draw(); } }, () => {});
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), m = e.target.closest('[data-m]'); if (b && !e.detail && !over) begin(+b.dataset.i); if (m) { mark = m.dataset.m === '1'; el.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === m)); } });
       draw(); if (z.given.length) ui.say(this.how + ' A few squares are given.');
-      return { hint() { if (over) return; const bad = st.map((v, i) => i).filter(i => st[i] === 1 && !z.g[i] || st[i] === 2 && z.g[i]); if (bad.length) { bad.forEach(i => st[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'square' : 'squares'}.`); return draw(); } const left = l => l.filter(c => z.g[c] && st[c] !== 1).length, k = LINES.map((l, i) => i).filter(i => left(LINES[i])).sort((a, b) => left(LINES[b]) - left(LINES[a]))[0]; LINES[k].forEach(c => { st[c] = z.g[c] ? 1 : 2; lock.add(c); }); ui.say(`Filled in ${k < 10 ? `row ${k + 1}` : `column ${k - 9}`}.`); draw(); }, solve() { z.g.forEach((v, i) => st[i] = v); draw(); } };
+      return { save: () => ({ s: st, l: [...lock], m: mark }), load(s) { s.s.forEach((x, i) => st[i] = x); s.l.forEach(i => lock.add(i)); mark = s.m; el.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.m === '1') === mark)); draw(); }, hint() { if (over) return; const bad = st.map((v, i) => i).filter(i => st[i] === 1 && !z.g[i] || st[i] === 2 && z.g[i]); if (bad.length) { bad.forEach(i => st[i] = 0); ui.say(`Cleared ${bad.length} wrong ${bad.length === 1 ? 'square' : 'squares'}.`); return draw(); } const left = l => l.filter(c => z.g[c] && st[c] !== 1).length, k = LINES.map((l, i) => i).filter(i => left(LINES[i])).sort((a, b) => left(LINES[b]) - left(LINES[a]))[0]; LINES[k].forEach(c => { st[c] = z.g[c] ? 1 : 2; lock.add(c); }); ui.say(`Filled in ${k < 10 ? `row ${k + 1}` : `column ${k - 9}`}.`); draw(); }, solve() { z.g.forEach((v, i) => st[i] = v); draw(); } };
     }
   };
 
@@ -558,7 +560,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       const key = async c => { if (over || busy) return; if (c === '⌫') { if (way.length > 1) way.pop(); return draw(); } const w = cur().slice(0, k) + c + cur().slice(k + 1); if (w === cur()) return; if (way.includes(w)) return ui.say(`You have already used ${cap(w)}.`); if (FULL.has(w) || w === z.b) return step(w); busy = true; ui.say(`Checking ${cap(w)}…`); const ok = await lookUp(w); busy = false; if (!el.isConnected || over) return; if (ok) step(w); else ui.say(`${cap(w)} is not a word I know.`); };
       ui.keys(el.querySelector('.keys'), key); el.addEventListener('click', e => { const b = e.target.closest('.now [data-i]'); if (e.target.closest('[data-a=more]')) again(); else if (b) { k = +b.dataset.i; draw(); } });
       draw(); ui.say(this.how + ' Tap a letter, then type its replacement.');
-      return { press(q) { if (q === 'ArrowLeft') k = (k + n - 1) % n; else if (q === 'ArrowRight') k = (k + 1) % n; else return false; draw(); return true; }, hint() { if (over) return; const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w) && !way.includes(w)).sort((a, b) => d.get(a) - d.get(b))[0]; if (!o) return ui.say('No way on from here. Delete goes back a step.'); k = [...o].findIndex((c, i) => c !== cur()[i]); draw(); ui.say(`Change letter ${k + 1} to ${o[k].toUpperCase()}.`); }, solve() { way.length = 1; while (!over) { const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w)).sort((a, b) => d.get(a) - d.get(b))[0]; step(o); } } };
+      return { save: () => ({ w: way, k, s: sols }), load(s) { way.splice(0, way.length, ...s.w); k = s.k; sols.push(...s.s); bar(); draw(); }, press(q) { if (q === 'ArrowLeft') k = (k + n - 1) % n; else if (q === 'ArrowRight') k = (k + 1) % n; else return false; draw(); return true; }, hint() { if (over) return; const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w) && !way.includes(w)).sort((a, b) => d.get(a) - d.get(b))[0]; if (!o) return ui.say('No way on from here. Delete goes back a step.'); k = [...o].findIndex((c, i) => c !== cur()[i]); draw(); ui.say(`Change letter ${k + 1} to ${o[k].toUpperCase()}.`); }, solve() { way.length = 1; while (!over) { const d = reach(R, z.b), o = R.next(cur()).filter(w => d.has(w)).sort((a, b) => d.get(a) - d.get(b))[0]; step(o); } } };
     }
   };
 
@@ -587,7 +589,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       drag(el.querySelector('.pw'), i => { if (!over) { a = b = i; draw(); } }, i => { if (!over && a >= 0) { b = i; draw(); } }, () => { if (over || a < 0) return; if (a === b) drop(a); else put(box(a, b)); a = b = -1; draw(); });
       el.addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (e.target.closest('[data-a]') && !over) { rects = []; draw(); } else if (c && !e.detail && !over) { const i = +c.dataset.i; if (pen < 0) { if (rects.some(q => q.c.includes(i))) drop(i); else { pen = i; ui.say('Now choose the opposite corner.'); } } else { if (pen !== i) put(box(pen, i)); pen = -1; } draw(); } });
       const same = (q, s) => q.c.length === s.length && s.every(i => q.c.includes(i));
-      draw(); return { hint() { if (over) return; const s = z.sol.filter(s => !rects.some(q => same(q, s))).sort((p, q) => q.length - p.length)[0]; put(box(s[0], s[s.length - 1])); ui.say('Here is one patch.'); draw(); }, solve() { rects = []; z.sol.forEach(s => put(box(s[0], s[s.length - 1]))); draw(); } };
+      draw(); return { save: () => ({ r: rects, h: hue }), load(s) { rects = s.r; hue = s.h; draw(); }, hint() { if (over) return; const s = z.sol.filter(s => !rects.some(q => same(q, s))).sort((p, q) => q.length - p.length)[0]; put(box(s[0], s[s.length - 1])); ui.say('Here is one patch.'); draw(); }, solve() { rects = []; z.sol.forEach(s => put(box(s[0], s[s.length - 1]))); draw(); } };
     }
   };
 
@@ -646,7 +648,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
       const undo = () => { if (over || grab) return; if (!back.length) return ui.say('Nothing to undo yet.'); const [p, t] = back.pop(); pos = p; turn = t; sel = -1; ui.say(''); draw(); }, right = i => pos[i] && z.sol[i].every((c, k) => pos[i][k] === c || dom[i][0] === dom[i][1] && pos[i].includes(c)), fix = i => { lay(i, z.sol[i].slice()); face(i, facing(pos[i])); }, hint = () => { if (over || grab) return; const i = dom.findIndex((_, i) => !right(i)); if (i < 0) return; keep(); fix(i); sel = -1; ui.say('Here is one domino.'); draw(); };
       el.addEventListener('click', e => { const a = e.target.closest('[data-a]'), c = e.target.closest('.dz [data-i]'), b = e.target.closest('[data-d]'); if (over) return; if (a) { if (a.dataset.a === 'undo') undo(); else if (a.dataset.a === 'hint') hint(); else if (pos.some(Boolean)) { keep(); pos.fill(null); sel = -1; ui.say(''); draw(); } } else if (c) tapC(+c.dataset.i); else if (b && !e.detail) spin(+b.dataset.d, -1); });
       draw(); requestAnimationFrame(() => wrap.classList.add('live')); if (root.ResizeObserver) { const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); draw(); }); ro.observe(wrap); }
-      return { press(k) { if (k === 'Backspace') { undo(); return true; } if (/^r$/i.test(k) && grab && grab.on) { turn[grab.i]++; follow(); return true; } if (/^r$/i.test(k) && sel >= 0) { spin(sel, -1); return true; } return false; }, hint, solve() { dom.forEach((_, i) => fix(i)); draw(); } };
+      return { save: () => ({ p: pos, t: turn, b: back.slice(-40) }), load(s) { pos = s.p; turn = s.t; back = s.b; draw(); }, press(k) { if (k === 'Backspace') { undo(); return true; } if (/^r$/i.test(k) && grab && grab.on) { turn[grab.i]++; follow(); return true; } if (/^r$/i.test(k) && sel >= 0) { spin(sel, -1); return true; } return false; }, hint, solve() { dom.forEach((_, i) => fix(i)); draw(); } };
     }
   };
 

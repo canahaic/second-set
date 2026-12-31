@@ -131,7 +131,7 @@
       const hint = () => { if (over) return; const like = a => a.filter((s, i) => s === pos[i]).length, a = sols.reduce((b, q) => like(q) > like(b) ? q : b), i = a.findIndex((s, i) => s !== pos[i]); if (i < 0) return; put(i, a[i]); sel = -1; ui.say(`${name(i)} belongs here.`); draw(); };
       el.addEventListener('click', e => { if (Date.now() - eat < 60) return; const b = e.target.closest('[data-g]'), s = e.target.closest('[data-s]'), q = e.target.closest('[data-c]'), a = e.target.closest('[data-a]'); if (b) tapG(+b.dataset.g); else if (s) tapS(+s.dataset.s); else if (q) { const i = +q.dataset.c; if (sel === i && pos[i] >= 0) { stand(i); sel = -1; ui.say(''); draw(); } else tapG(i); } else if (a && !over) { if (a.dataset.a === 'undo') undo(); else if (a.dataset.a === 'hint') hint(); else { keep(); pos.fill(-1); sel = -1; ui.say('A fresh start.'); draw(); } } });
       draw(); if (root.ResizeObserver) { const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); draw(); }); ro.observe(box); }
-      return { press(q) { if (q !== 'Backspace') return false; undo(); return true; }, hint, solve() { sols[0].forEach((s, i) => { pos[i] = s; }); draw(); } };
+      return { save: () => ({ p: pos, b: back.slice(-40) }), load(s) { pos = s.p; back = s.b; draw(); }, press(q) { if (q !== 'Backspace') return false; undo(); return true; }, hint, solve() { sols[0].forEach((s, i) => { pos[i] = s; }); draw(); } };
     }
   };
   root.Seats = { game, solve, check, place, critter, KINDS, TRAIT };

@@ -56,7 +56,7 @@
       const undo = () => { if (over) return; if (!back.length) return ui.say('Nothing to undo yet.'); const k = back.pop(); now ^= 1 << k; z.groups[k].forEach(i => { spin[i] -= 90; }); turns--; draw(); }, need = () => z.wins.map(w => w ^ now).sort((a, b) => bits(a) - bits(b))[0], step = () => { const n = need(); let k = 0; while (!(n >> k & 1)) k++; flip(k); };
       const hint = () => { if (over) return; const left = bits(need()) - 1; step(); if (!over) ui.say(`Turned one for you. ${left} more to go.`); };
       el.addEventListener('click', e => { const b = e.target.closest('[data-i]'), a = e.target.closest('[data-a]'); if (b) flip(grp(+b.dataset.i)); else if (a && a.dataset.a === 'undo') undo(); else if (a && a.dataset.a === 'hint') hint(); else if (a && !over) { while (back.length) { const k = back.pop(); now ^= 1 << k; z.groups[k].forEach(i => { spin[i] -= 90; }); } turns = 0; draw(); ui.say('Back to the start.'); } });
-      draw(); return { press(k) { if (k !== 'Backspace') return false; undo(); return true; }, hint, solve() { for (let i = 0; i < 20 && !over; i++) step(); } };
+      draw(); return { save: () => ({ b: back }), load(s) { s.b.forEach(k => { now ^= 1 << k; z.groups[k].forEach(i => { spin[i] += 90; }); }); back = s.b; turns = back.length; draw(); }, press(k) { if (k !== 'Backspace') return false; undo(); return true; }, hint, solve() { for (let i = 0; i < 20 && !over; i++) step(); } };
     }
   };
   root.Lantern = { game, trace, good };
