@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Second Set</title>
-<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus twenty-two daily puzzles with favorites, a daily pick of five, stats, a streak calendar and an archive: word, logic, number, color and grid puzzles, and a word tower defense. It also holds Spellwright, a game of crafting magical items from words and selling them in a shop. Black background with large rounded color panels. Also called brain games, a mental workout or a daily puzzle trainer.">
+<meta name="claude:search" content="A brain training app with 45 short games in reading, writing, speaking, memory and math, plus twenty-three daily puzzles with favorites, a daily pick of five, stats, a streak calendar and an archive: word, logic, number, color and grid puzzles, and a word tower defense. It also holds Spellwright, a game of crafting magical items from words and selling them in a shop. Black background with large rounded color panels. Also called brain games, a mental workout or a daily puzzle trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-full.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
@@ -71,7 +71,7 @@ mark{background:#ffe58a;color:inherit;border-radius:6px;padding:0 4px}.num.sm{fo
 .type{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.type input{font:700 26px/1 Figtree,system-ui,sans-serif;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--k0,#0a0a0a);width:min(100%,300px);letter-spacing:.06em}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:28px 0 0;padding:4px}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;padding:10px 18px;border-radius:99px;background:var(--card);font-weight:700}.tabs [aria-selected=true]{background:var(--c);color:var(--k)}
 .game h3 span{display:block;font-size:14px;font-weight:600;opacity:.75;margin-bottom:2px}
-#spell{position:fixed;inset:0;z-index:999;width:100%;height:100%;border:0;background:#1c0f2b}
+#spell,#wand{position:fixed;inset:0;z-index:999;width:100%;height:100%;border:0;background:#1c0f2b}
 .spell{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;width:100%;min-height:200px;margin:20px 0 22px;padding:16px 18px;border-radius:24px;overflow:hidden;text-align:left;color:#fff0cd;background:linear-gradient(#1c0f2b00 25%,#1c0f2be0),#2a1838 url(spellwright/img/title.webp) center 38%/cover}.spell b{font:700 32px/1.1 Gelasio,Georgia,serif;color:#ffd873}.spell span{font-size:16px;line-height:1.35}.spell em{position:absolute;right:16px;top:16px;font-style:normal;font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px;background:#ffc65c;color:#33244a}
 #pz{position:fixed;inset:0;background:var(--c);color:var(--k);overflow:auto}#pz :focus-visible{outline-color:var(--k0,#0a0a0a)}
 #pz .bar h2{flex:1;font-size:22px;text-align:left}.date{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px 6px;font-weight:600}.date button,.date input{background:var(--k0,#0a0a0a);color:#fff;border-radius:99px;padding:8px 16px;font-size:16px;border:0;min-height:44px;font-family:inherit;color-scheme:dark}.date button:disabled{opacity:.35}
@@ -312,27 +312,27 @@ html:has(#home[hidden]),html:has(#home[hidden]) body{overscroll-behavior:none}#p
   <div class="date" id="jd" hidden><button id="jp" aria-label="Previous stop">‹</button><b id="jt"></b><button id="jn" aria-label="Next stop">›</button><button id="jm">Map</button></div>
   <p id="msg" role="status"></p><div id="pb"></div><div class="sn-ft" aria-hidden="true"></div>
 </div>
-<script src="words.js?v=2027-01-01i"></script>
-<script src="dict.js?v=2027-01-01i"></script>
-<script src="library.js?v=2027-01-01i"></script>
-<script src="live.js?v=2027-01-01i"></script>
-<script src="banks.js?v=2027-01-01i"></script>
-<script src="season-data.js?v=2027-01-01i"></script>
-<script src="season.js?v=2027-01-01i"></script>
-<script src="gen.js?v=2027-01-01i"></script>
-<script src="games.js?v=2027-01-01i"></script>
-<script src="lexicon.js?v=2027-01-01i"></script>
-<script src="cargo-art.js?v=2027-01-01i"></script>
-<script src="cargo.js?v=2027-01-01i"></script>
-<script src="seats.js?v=2027-01-01i"></script>
-<script src="shelf.js?v=2027-01-01i"></script>
-<script src="lantern.js?v=2027-01-01i"></script>
-<script src="atlas.js?v=2027-01-01i"></script>
-<script src="powers.js?v=2027-01-01i"></script>
-<script src="traits.js?v=2027-01-01i"></script>
-<script src="toons.js?v=2027-01-01i"></script>
-<script src="keep.js?v=2027-01-01i"></script>
-<script src="puzzles.js?v=2027-01-01i"></script>
+<script src="words.js?v=2027-01-01k"></script>
+<script src="dict.js?v=2027-01-01k"></script>
+<script src="library.js?v=2027-01-01k"></script>
+<script src="live.js?v=2027-01-01k"></script>
+<script src="banks.js?v=2027-01-01k"></script>
+<script src="season-data.js?v=2027-01-01k"></script>
+<script src="season.js?v=2027-01-01k"></script>
+<script src="gen.js?v=2027-01-01k"></script>
+<script src="games.js?v=2027-01-01k"></script>
+<script src="lexicon.js?v=2027-01-01k"></script>
+<script src="cargo-art.js?v=2027-01-01k"></script>
+<script src="cargo.js?v=2027-01-01k"></script>
+<script src="seats.js?v=2027-01-01k"></script>
+<script src="shelf.js?v=2027-01-01k"></script>
+<script src="lantern.js?v=2027-01-01k"></script>
+<script src="atlas.js?v=2027-01-01k"></script>
+<script src="powers.js?v=2027-01-01k"></script>
+<script src="traits.js?v=2027-01-01k"></script>
+<script src="toons.js?v=2027-01-01k"></script>
+<script src="keep.js?v=2027-01-01k"></script>
+<script src="puzzles.js?v=2027-01-01k"></script>
 <script>{
 const {GAMES,SKILLS,make,face}=Gen,$=i=>document.getElementById(i),ids=Object.keys(GAMES),sk=Object.keys(SKILLS);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -347,7 +347,7 @@ const merge=o=>{for(const k in o.g||{}){if(!GAMES[k])continue;const a=S.g[k],b=o
   if((o.ft||0)>S.ft){S.fav=o.fav||[];S.ft=o.ft}for(const k in o.full||{})S.full[k]=1;for(const k in o.jr||{})S.jr[k]=Math.max(S.jr[k]||0,o.jr[k]);
   for(const k in o.d||{})S.d[k]=[...new Set([...(S.d[k]||[]),...o.d[k]])]};
 /* ---- a copy of everything you have done: one file, or text to paste. Restoring adds to what is here and never takes away ---- */
-const KEEPS=['ss.progress','ss.seen','ss.used','ss.known','ss.loadout','ss.keep','ss.hunt'],SPELLS=['sw.save','sw.known','sw.titles','sw.loadout'],inClaude=()=>!!window.claude||/claude|anthropic/.test(location.hostname);
+const KEEPS=['ss.progress','ss.seen','ss.used','ss.known','ss.loadout','ss.keep','ss.hunt'],SPELLS=['sw.save','sw.known','sw.titles','sw.loadout','wandcore-rooms'],inClaude=()=>!!window.claude||/claude|anthropic/.test(location.hostname);
 const backup=()=>{local();const d={};for(const k of KEEPS){const v=localStorage.getItem(k);if(v)d[k]=v}for(const k of SPELLS){const v=localStorage.getItem(k);if(v)d[k]=v}return JSON.stringify({app:'second-set',v:1,on:today(),d})};
 function restore(text){const f=JSON.parse(text);if(f.app!=='second-set'||!f.d||typeof f.d!=='object')throw 0;const d={};for(const k of KEEPS){const v=f.d[k];if(v===undefined)continue;if(typeof v!=='string'||!/seen|used/.test(k)&&/[<>]/.test(v)||k==='ss.keep'&&/\\"/.test(v))throw 0;d[k]=k==='ss.known'?v:JSON.parse(v)}
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},list=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],n0=Keep.known.size;
@@ -361,6 +361,8 @@ function restore(text){const f=JSON.parse(text);if(f.app!=='second-set'||!f.d||t
   try{const o=obj(JSON.parse(sp('sw.save')||'0'));if(typeof o.made==='number'&&typeof o.coins==='number'&&Array.isArray(o.shelf)&&o.made>(had('sw.save')?.made??-1))localStorage.setItem('sw.save',sp('sw.save'));
     const kn=[...new Set([...(localStorage.getItem('sw.known')||'').split(' '),...sp('sw.known').split(' ')])].filter(w=>/^[a-z]{2,20}$/.test(w));if(kn.length)localStorage.setItem('sw.known',kn.join(' '));
     const ti=[...new Set([...list(had('sw.titles')),...list(JSON.parse(sp('sw.titles')||'0'))])];if(ti.length)localStorage.setItem('sw.titles',JSON.stringify(ti));if(sp('sw.loadout')&&!localStorage.getItem('sw.loadout'))localStorage.setItem('sw.loadout',JSON.stringify(list(JSON.parse(sp('sw.loadout')))))}catch(e){}
+  /* Wand Repair Shop: the shop that has fixed more wands wins, and fixed days are added together */
+  try{const k='wandcore-rooms',v=f.d[k],o=typeof v==='string'&&!/[<>\\]/.test(v)?obj(JSON.parse(v)):{},h=obj(had(k)),n=x=>Object.values(obj(x.stats)).reduce((a,q)=>a+(+q?.done||0),0)+Object.keys(obj(x.days)).length;if(o.v===2){const best=h.v===2&&n(h)>=n(o)?h:o;localStorage.setItem(k,JSON.stringify({...best,days:{...obj(o.days),...obj(h.days)}}))}}catch(e){}
   save();return Keep.known.size-n0}
 const bakCard=()=>`<div class="cal bak"><h3>Backup</h3><p class="note">Keep a copy of your progress in every game, or move it to another device.</p><div class="bkr">${inClaude()?'':'<button data-bk="save">Save file</button>'}<button data-bk="copy">Copy text</button><button data-bk="open" aria-expanded="false">Restore</button></div><div class="bkp" hidden><label class="bkf">Choose a backup file<input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain"></label><textarea id="bktext" rows="3" spellcheck="false" autocomplete="off" aria-label="Paste a backup" placeholder="Or paste the text here"></textarea><button data-bk="load">Add it to my progress</button></div><p class="note bkm" role="status"></p></div>`;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;const c=b.closest('.bak'),k=b.dataset.bk,say=t=>{c.querySelector('.bkm').textContent=t},box=c.querySelector('.bkp'),tx=c.querySelector('textarea');
@@ -371,7 +373,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]'
 document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;const f=e.target.files[0],c=e.target.closest('.bak');if(!f)return;c.querySelector('textarea').value=f.size<2e7?await f.text():'';c.querySelector('[data-bk=load]').click()});
 /* ---- where the ideas came from, folded away on the Stats page ---- */
 const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,CREDITS=[['Worlds of their own',[
-['Word Keep','Towers of Babble, by Frank Lantz and Everybody House Games'],['Spellwright','Grew out of Word Keep'],['Saved You a Seat',lk('https://store.steampowered.com/app/3461780','Is This Seat Taken?')+', by Poti Poti Studio'],['Odd Cargo',lk('https://magicalferry.com','The Magical Ferry')+', by Laura Gao'],['Potion Shelf','Water sort puzzles'],['Lantern Keeper','Classic light and mirror puzzles']]],
+['Word Keep','Towers of Babble, by Frank Lantz and Everybody House Games'],['Spellwright','Grew out of Word Keep'],['Wand Repair Shop','Grew out of Wandcore'],['Saved You a Seat',lk('https://store.steampowered.com/app/3461780','Is This Seat Taken?')+', by Poti Poti Studio'],['Odd Cargo',lk('https://magicalferry.com','The Magical Ferry')+', by Laura Gao'],['Potion Shelf','Water sort puzzles'],['Lantern Keeper','Classic light and mirror puzzles']]],
 ['Word puzzles',[['Hunch','Wordle, by Josh Wardle'],['Four Groups','Connections, by The New York Times'],['Bent Words','Strands, by The New York Times'],['Petals','Spelling Bee, by The New York Times'],['Ricochet','Letter Boxed, by The New York Times'],['Mini Crossword','The Mini, by The New York Times'],['Crosshatch','Waffle, by James Robinson'],['Rungs','Word ladders, invented by Lewis Carroll'],['Cryptogram','Classic newspaper cryptograms']]],
 ['Logic and color',[['Alibi',lk('https://cluesbysam.com','Clues by Sam')+', by Johannes Ahvenniemi'],['Crown Court','Queens, by LinkedIn'],['Double Six','Pips, by The New York Times'],['Patchwork','Shikaku, published by Nikoli'],['Hidden Picture','Nonograms, by Non Ishida and Tetsuya Nishio'],['Six Pack','Sudoku'],['Number Cross','Classic cross math puzzles'],['Color Lines','Flow Free, by Big Duck Games'],['Color Drift','I Love Hue, by Zut Games']]],
 ['Skill games',[['All of them','Elevate, the brain training app']]]];
@@ -413,7 +415,7 @@ const sign=(t,s)=>{let h=0;for(const c of s)h=h*31+c.charCodeAt(0)>>>0;const a=h
 const art=g=>`<svg viewBox="0 0 200 112" aria-hidden="true">${ART[g]||sign(GAMES[g][7],g)}${Season.sticker(ids.indexOf(g),158,72,34)}</svg>`;
 
 /* ---- puzzles: groups, favorites and today's five ---- */
-const PL=Puzzles.list,pk=Object.keys(PL),GROUP=[['Words','keep guess ricochet hunt crossword groups bent hatch ladder crypt'],['Logic','ferry seats lantern shelf crowns alibi sudoku'],['Numbers and shapes','domino patch cross picture lines drift']].map(([n,l])=>[n,l.split(' ')]),TABS=[['today','Today'],['puzzles','Puzzles'],['games','Games'],['stats','Stats']];
+const PL=Puzzles.list,pk=Object.keys(PL),GROUP=[['Words','keep guess ricochet hunt crossword groups bent hatch ladder crypt'],['Logic','ferry seats lantern shelf wand crowns alibi sudoku'],['Numbers and shapes','domino patch cross picture lines drift']].map(([n,l])=>[n,l.split(' ')]),TABS=[['today','Today'],['puzzles','Puzzles'],['games','Games'],['stats','Stats']];
 const stopNow=()=>{let n=1;while(S.jr[n])n++;return n},SEA='<svg viewBox="0 0 12 12"><path d="M6 .8 7.600 4.200l3.700.4-2.800 2.500.8 3.700L6 8.900 2.700 10.800l.8-3.700L.7 4.600l3.700-.4z"/></svg>';
 const got=(k,d)=>S.p[k]?.[d],isFav=k=>S.fav.includes(k),plus=(n,a,b)=>`${n} ${n===1?a:b||a+'s'}`;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.400l-5.700 3.100 1.200-6.400L2.800 9.700l6.400-.8z"/></svg>'.replace(/(\d\.\d)00/g,'$1');
@@ -522,7 +524,7 @@ const comeBack=()=>{let o;try{o=JSON.parse(sessionStorage.getItem('ss.at'))}catc
 /* Some browsers refresh on a downward swipe whatever the styles say, so a swipe with nothing left to scroll is stopped here too */
 let ty=0,tx0=0;addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx0=e.touches[0].clientX},{passive:true});
 addEventListener('touchmove',e=>{if(!$('home').hidden||e.touches.length>1||!e.cancelable)return;const d=e.touches[0].clientY-ty;if(d<=0||d<Math.abs(e.touches[0].clientX-tx0))return;for(let n=e.target;n&&n.nodeType===1;n=n.parentElement)if(n.scrollTop>0)return;e.preventDefault()},{passive:false});
-function openPz(id,date,stop,redo){if(id==='keep'&&!date&&!stop&&!redo){const w=Keep.surprise();redo={seed:'word '+w,word:w}}document.querySelector('#pz>.pznext')?.remove();const L=Puzzles.list[id],rnd=!date,seed=redo?redo.seed:rnd?String(Math.random()):date,[y,m,k]=(date||today()).split('-').map(Number),lv=redo&&redo.word?Keep.hardOf(redo.word):redo?redo.lv:rnd?1+Math.floor(Math.random()*5):[5,1,2,2,3,4,5][new Date(y,m-1,k).getDay()];
+function openPz(id,date,stop,redo){if(PL[id].page)return openWand(date||today());if(id==='keep'&&!date&&!stop&&!redo){const w=Keep.surprise();redo={seed:'word '+w,word:w}}document.querySelector('#pz>.pznext')?.remove();const L=Puzzles.list[id],rnd=!date,seed=redo?redo.seed:rnd?String(Math.random()):date,[y,m,k]=(date||today()).split('-').map(Number),lv=redo&&redo.word?Keep.hardOf(redo.word):redo?redo.lv:rnd?1+Math.floor(Math.random()*5):[5,1,2,2,3,4,5][new Date(y,m-1,k).getDay()];
   P={id,date,stop,secs:0,miss:0,over:false,hold:false,logged:!!redo&&!redo.word&&!redo.back};stay({id,date,stop,seed,lv,word:redo?.word,keep:redo?.keep});$('pr').textContent=L.wordy?'New page':'New random';$('home').hidden=true;$('pz').hidden=false;$('pz').scrollTop=0;$('pz').className=(L.theme?'themed '+L.theme:L.steady?'steady':'')+(stop?' onj':'');$('jd').hidden=!stop;$('pj').hidden=!L.journey;$('pr').hidden=!!L.journey;if(stop){const J=L.journey;$('jt').innerHTML=`Stop ${stop}<small>${J.name(stop)}</small>`;$('jp').disabled=stop<2;$('jn').disabled=!S.jr[stop]}L.theme?$('pz').style.removeProperty('--c'):$('pz').style.setProperty('--c',L.color);$('pn').textContent=L.name;$('pf').innerHTML=STAR;$('pf').setAttribute('aria-pressed',isFav(id));$('pd').value=date||'';$('pd').max=today();$('px').disabled=rnd||date>=today();$('pp').disabled=rnd;$('pt').textContent='0:00';
   $('msg').textContent=date&&S.p[id]?.[date]?'You solved this one in '+mmss(S.p[id][date])+'.':stop&&L.journey.tip(stop)||L.how;$('ph').hidden=false;const el=document.createElement('div');$('pb').replaceChildren(el);const me=P;
   /* over: finished. hold: the goal is met and the clock stops, but there is more to play */
@@ -541,6 +543,10 @@ const themeC=document.querySelector('meta[name=theme-color]');let theme0='';
 function openSpell(){if($('spell'))return;const f=document.createElement('iframe');f.id='spell';f.name='second-set';f.title='Spellwright';f.allow='autoplay';f.src='spellwright/index.html';f.onload=()=>f.focus();$('home').hidden=true;document.body.append(f);theme0=themeC.content;themeC.content='#1c0f2b';stay({id:'spell'})}
 function closeSpell(){$('spell').remove();themeC.content=theme0;stay();$('home').hidden=false;home()}
 addEventListener('message',e=>{if(e.data==='spellwright:close'&&e.source===$('spell')?.contentWindow)closeSpell()});
+/* Wand Repair Shop is a page of its own too. It opens on one day's wand, and tells this page when that wand is fixed */
+function openWand(date){if($('wand'))return;const f=document.createElement('iframe');f.id='wand';f.name='second-set';f.title='Wand Repair Shop';f.allow='autoplay';f.src='wand.html?v='+BUILD+'#'+date;f.onload=()=>f.focus();P=null;$('pz').hidden=true;$('home').hidden=true;document.body.append(f);theme0=themeC.content;themeC.content='#1a1014';stay({id:'wand',date})}
+addEventListener('message',e=>{if(!$('wand')||e.source!==$('wand').contentWindow)return;if(e.data==='wand:close'){$('wand').remove();themeC.content=theme0;stay();$('home').hidden=false;return home()}
+  const {wand,date,secs}=e.data||{};if(wand!=='fixed'||!/^\d{4}-\d\d-\d\d$/.test(date)||date>today()||!(secs>0))return;const p=S.p.wand=S.p.wand||{},n=Math.round(secs);p[date]=p[date]?Math.min(p[date],n):n;if(date===today()&&five().every(k=>got(k,date)))S.full[date]=1;save()});
 function closePz(){P=null;stay();$('pz').hidden=true;$('home').hidden=false;home()}
 setInterval(()=>{if(P&&!P.over&&!P.hold&&!document.hidden){P.secs++;$('pt').textContent=mmss(P.secs)}},1000);
 $('pq').onclick=()=>P.stop?openMap(P.id):closePz();$('pj').onclick=$('jm').onclick=()=>openMap(P.id);$('jp').onclick=()=>openPz(P.id,'',P.stop-1);$('jn').onclick=()=>openPz(P.id,'',P.stop+1);$('pf').onclick=()=>{star(P.id);$('pf').setAttribute('aria-pressed',isFav(P.id))};$('pr').onclick=()=>P.api.fresh?P.api.fresh():openPz(P.id);$('ph').onclick=()=>{if(!P.over)P.api.hint()};$('pp').onclick=()=>openPz(P.id,shift(P.date,-1));$('px').onclick=()=>openPz(P.id,shift(P.date,1));$('pd').onchange=e=>{const v=e.target.value;if(v&&v<=today())openPz(P.id,v)};
@@ -551,7 +557,7 @@ Live.start();
 
 /* Browsers hold on to old copies. Ask the server for the current version, and move to it when no game is open.
    For each new release, change the date in BUILD and in the script addresses above. */
-const BUILD='2027-01-01i';let newer='',asked=0;
+const BUILD='2027-01-01k';let newer='',asked=0;
 const moveOn=()=>{if(!newer||$('home').hidden)return;try{if(sessionStorage.getItem('ss.moved')===newer)return;sessionStorage.setItem('ss.moved',newer)}catch(e){return}location.replace(location.pathname+'?u='+encodeURIComponent(newer))};
 async function checkBuild(){if(!/^http/.test(location.protocol)||Date.now()-asked<60000)return;asked=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([\w-]+)'/);if(m&&m[1]!==BUILD){newer=m[1];moveOn()}}catch(e){}}
 if(/[?&]u=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}

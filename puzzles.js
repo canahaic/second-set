@@ -653,6 +653,9 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
   // Odd Cargo lives in cargo.js, with its drawings in cargo-art.js
   const ferry = root.Cargo.game, seats = root.Seats.game, shelf = root.Shelf.game, lantern = root.Lantern.game, keep = root.Keep.game;
 
+  // Wand Repair Shop is a page of its own, wand.html. It opens over Second Set and says when a day's wand is fixed
+  const wand = { name: 'Wand Repair Shop', topic: 'Runes and light', how: '', color: '#e0a36a', art: '✦', page: 'wand.html', pic: '<circle cx="100" cy="56" r="44" fill="#4a3527"/><circle cx="117" cy="39" r="26" fill="#ffc24d" opacity=".22"/><circle cx="117" cy="39" r="16" fill="#ffc24d" opacity=".35"/><path d="M72 88 66 82 112 38l5 5z" fill="#b98350"/><path d="M79 81 73 75M93 67 87 61" stroke="#ffe19a" stroke-width="4" stroke-linecap="round"/><path d="M118 22l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#fff3c9"/><circle cx="86" cy="36" r="4" fill="#8fd6cf"/><circle cx="130" cy="66" r="4.500" fill="#f3a6c0"/><circle cx="74" cy="52" r="3" fill="#a9dc8c"/>' };
+
   // Today's five: up to three favorites, then other puzzles from whichever group is short, never yesterday's if it can be helped.
   // Everything follows from the date and the favorites, so two devices agree. keep = solved already today, last = what was really shown yesterday.
   const five = (() => { const DAY = 864e5, dayOf = d => Math.round(Date.parse(d + 'T00:00:00Z') / DAY), iso = n => new Date(n * DAY).toISOString().slice(0, 10), START = dayOf('2026-12-01');
@@ -663,7 +666,7 @@ a camera|........../...####.../.########./##########/###....###/##..##..##/##..#
     return out;
   };
   return (day, favs, groups, keep = [], last = []) => { favs = favs.slice().sort(); const n = dayOf(day); let prev = []; for (let i = START; i < n; i++) prev = pickFive(iso(i), favs, groups, [], new Set(prev)); return pickFive(day, favs, groups, keep, new Set([...prev, ...last])); }; })();
-  const LIST = { keep, guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift };
+  const LIST = { keep, guess, ricochet, hunt, crossword, groups, bent, hatch, ladder, crypt, ferry, seats, lantern, shelf, crowns, alibi, sudoku, domino, patch, cross, picture, lines, drift, wand };
   Object.values(LIST).forEach((L, i) => { const c = L.color; Object.defineProperty(L, 'color', { get: () => SN ? SN.tint(c, i) : c }); });
   Object.values(root.Gen.SKILLS).forEach((s, i) => { const c = s[1]; Object.defineProperty(s, 1, { get: () => SN ? SN.tint(c, i + 1) : c }); });
   root.Puzzles = { five, list: LIST, zoneOk, seeded, HOLD, calc, FULL, KNOWN, FIVES, ART, creature, score, work, points };
