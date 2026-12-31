@@ -161,3 +161,7 @@
 #title h1{font:700 clamp(38px,11.4vw,68px)/1.1 Cinzel,Gelasio,Georgia,serif;letter-spacing:0;color:#f8e3b6;-webkit-text-stroke:7px #1a1340;filter:drop-shadow(0 3px 0 #120d29) drop-shadow(0 0 20px #e6bf8277)}
 #title p{font:700 17px var(--c-disp);color:#f5ead2;margin-top:4px}
 #title p:after{content:"";display:block;width:220px;height:26px;margin:8px auto -34px;background:url(img/c/divider-star.svg) center/contain no-repeat}
+/* the spellbook: four lists, and the search box on a row of its own */
+.s-book>.tabs.tabs{flex-wrap:wrap;gap:7px 6px}.s-book>.tabs.tabs button{white-space:nowrap}.s-book>.tabs.tabs .q{flex:1 1 100%}
+.s-one .m .chip{display:inline-flex;margin-bottom:6px}
+@media(max-width:430px){.s-book>.tabs.tabs button{padding:0 5px;font-size:14px}.s-book>.tabs.tabs{column-gap:5px}}
